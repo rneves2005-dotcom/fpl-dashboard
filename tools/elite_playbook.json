@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-28 20:51 UTC",
+ "generated": "2026-11-28 21:47 UTC",
  "gw": 12,
  "n": 27,
  "nH": 17,
@@ -9,19 +9,19 @@
    "n": 17,
    "avg_hits": 0.7,
    "zero_hit": 14,
-   "avg_bench": 109
+   "avg_bench": 111
   },
   "S10": {
    "n": 10,
    "avg_hits": 3.6,
    "zero_hit": 4,
-   "avg_bench": 109
+   "avg_bench": 113
   },
   "all": {
    "n": 27,
    "avg_hits": 1.8,
    "zero_hit": 18,
-   "avg_bench": 109
+   "avg_bench": 112
   }
  },
  "captaincy": [
@@ -57,56 +57,12 @@
   }
  ],
  "divergence": {
-  "edge": [
-   {
-    "name": "Dubravka",
-    "team": "TOT",
-    "hof": 8,
-    "s10": 1,
-    "nH": 17,
-    "nS": 10
-   },
-   {
-    "name": "Barry",
-    "team": "EVE",
-    "hof": 6,
-    "s10": 0,
-    "nH": 17,
-    "nS": 10
-   },
-   {
-    "name": "Vuskovic",
-    "team": "BHA",
-    "hof": 7,
-    "s10": 1,
-    "nH": 17,
-    "nS": 10
-   },
-   {
-    "name": "Isak",
-    "team": "LIV",
-    "hof": 7,
-    "s10": 1,
-    "nH": 17,
-    "nS": 10
-   },
-   {
-    "name": "Gibbs-White",
-    "team": "NFO",
-    "hof": 5,
-    "s10": 1,
-    "nH": 17,
-    "nS": 10
-   },
-   {
-    "name": "Raya",
-    "team": "ARS",
-    "hof": 10,
-    "s10": 4,
-    "nH": 17,
-    "nS": 10
-   }
-  ],
+  "edge": {
+   "name": "Isak",
+   "team": "LIV",
+   "hof": 7,
+   "s10": 1
+  },
   "crowded": [
    {
     "name": "Tavernier",
@@ -287,12 +243,138 @@
   ]
  },
  "holding_fire": 23,
+ "positional": [
+  {
+   "line": "GK",
+   "shape": "1 + rotation bench",
+   "sweet": "Budget glue (Kinsky) or pay up for a premium #1",
+   "spend": 5.2,
+   "top": [
+    {
+     "name": "Kinsky",
+     "team": "TOT",
+     "n": 11
+    },
+    {
+     "name": "Raya",
+     "team": "ARS",
+     "n": 10
+    },
+    {
+     "name": "Verbruggen",
+     "team": "BHA",
+     "n": 5
+    }
+   ],
+   "edge": {
+    "name": "Raya",
+    "team": "ARS",
+    "hof": 8,
+    "s10": 2
+   },
+   "nH": 17,
+   "nS": 10
+  },
+  {
+   "line": "DEF",
+   "shape": "3 at the back",
+   "sweet": "Attacking full-back + a cheap DefCon monster",
+   "spend": 18.0,
+   "top": [
+    {
+     "name": "De Cuyper",
+     "team": "BHA",
+     "n": 22
+    },
+    {
+     "name": "Van Hecke",
+     "team": "TOT",
+     "n": 16
+    },
+    {
+     "name": "Muharemovi\u0107",
+     "team": "LEE",
+     "n": 13
+    }
+   ],
+   "edge": {
+    "name": "Vuskovic",
+    "team": "BHA",
+    "hof": 7,
+    "s10": 0
+   },
+   "nH": 17,
+   "nS": 10
+  },
+  {
+   "line": "MID",
+   "shape": "4 across the middle",
+   "sweet": "Mid-price do-it-all (goals + pens + DefCon)",
+   "spend": 30.5,
+   "top": [
+    {
+     "name": "Gro\u00df",
+     "team": "BHA",
+     "n": 25
+    },
+    {
+     "name": "Rogers",
+     "team": "CHE",
+     "n": 21
+    },
+    {
+     "name": "Palmer",
+     "team": "CHE",
+     "n": 18
+    }
+   ],
+   "edge": {
+    "name": "Gibbs-White",
+    "team": "NFO",
+    "hof": 5,
+    "s10": 0
+   },
+   "nH": 17,
+   "nS": 10
+  },
+  {
+   "line": "FWD",
+   "shape": "3 up top",
+   "sweet": "Haaland anchor + two mid-price strikers",
+   "spend": 27.7,
+   "top": [
+    {
+     "name": "Haaland",
+     "team": "MCI",
+     "n": 25
+    },
+    {
+     "name": "N.Jackson",
+     "team": "AVL",
+     "n": 25
+    },
+    {
+     "name": "Calvert-Lewin",
+     "team": "LEE",
+     "n": 10
+    }
+   ],
+   "edge": {
+    "name": "Isak",
+    "team": "LIV",
+    "hof": 7,
+    "s10": 1
+   },
+   "nH": 17,
+   "nS": 10
+  }
+ ],
  "archetypes": [
   {
    "name": "Gavin Butler",
    "group": "HoF",
-   "or": 333,
-   "pts": 807,
+   "or": 1952,
+   "pts": 809,
    "hits": 0,
    "rolls": 7,
    "wc": "GW4",
@@ -305,10 +387,24 @@
    "formation": "3-5-2"
   },
   {
+   "name": "Martim Camara",
+   "group": "S10",
+   "or": 5886,
+   "pts": 797,
+   "hits": 0,
+   "rolls": 7,
+   "wc": "GW4",
+   "template": 10,
+   "diffs": [],
+   "style": "Template-safe",
+   "captain": "Calvert-Lewin",
+   "formation": "3-4-3"
+  },
+  {
    "name": "Ole Martin Stabbetorp",
    "group": "HoF",
-   "or": 5787,
-   "pts": 779,
+   "or": 11358,
+   "pts": 789,
    "hits": 0,
    "rolls": 7,
    "wc": "GW9",
@@ -319,20 +415,6 @@
    "style": "Differential",
    "captain": "De Cuyper",
    "formation": "5-2-3"
-  },
-  {
-   "name": "Martim Camara",
-   "group": "S10",
-   "or": 9775,
-   "pts": 773,
-   "hits": 0,
-   "rolls": 7,
-   "wc": "GW4",
-   "template": 10,
-   "diffs": [],
-   "style": "Template-safe",
-   "captain": "Calvert-Lewin",
-   "formation": "3-4-3"
   }
  ],
  "rulebook": [

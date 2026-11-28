@@ -169,6 +169,8 @@ tr.you:hover td{background:#F0D9C3}
     <div class="pb-cards" id="pb-arch"></div>
     <p class="tgrp-h" style="margin-top:18px">The invariant rulebook — what every leader shares</p>
     <div class="pb-rules" id="pb-rules"></div>
+    <p class="tgrp-h" style="margin-top:18px">Positional template — the elite shape, line by line</p>
+    <table id="pb-pos"><thead></thead><tbody></tbody></table>
     <p class="tgrp-h" style="margin-top:18px">This week's reads</p>
     <div class="cols2" id="pb-week"></div>
   </div>
@@ -408,6 +410,19 @@ async function renderPlaybook(){
       <dt>Differentials</dt><dd>${diffs}</dd><dt>Captain</dt><dd>${a.captain}</dd></dl></div>`;
   }).join('');
   document.getElementById('pb-rules').innerHTML=d.rulebook.map(r=>`<div class="pb-rule"><b>${r.rule}</b><span>${r.detail}</span></div>`).join('');
+  const P=d.positional||[];
+  if(P.length){
+    document.querySelector('#pb-pos thead').innerHTML='<tr><th class="l">Line</th><th class="l">Shape &amp; sweet spot</th><th>Avg £</th><th class="l">Template core</th><th class="l">Your-league edge</th></tr>';
+    document.querySelector('#pb-pos tbody').innerHTML=P.map(p=>{
+      const top=p.top.map(t=>`${t.name} <span class="muted">${t.team}·${t.n}</span>`).join(', ');
+      const e=p.edge?`<span class="nm">${p.edge.name}</span> <span class="muted">— <span class="hof">${p.edge.hof}/${p.nH} HoF</span> vs ${p.edge.s10}/${p.nS}</span>`:'<span class="muted">—</span>';
+      return `<tr><td class="l" style="font-weight:700">${p.line}</td>
+        <td class="l">${p.shape}<br><span class="muted" style="font-size:10px">${p.sweet}</span></td>
+        <td class="num" style="font-weight:600">£${p.spend}</td>
+        <td class="l" style="font-size:11px">${top}</td>
+        <td class="l" style="font-size:11px">${e}</td></tr>`;
+    }).join('');
+  }
   const caps=d.captaincy.map(c=>`<span class="pb-chip"><b>${c.name}</b> ${c.n}</span>`).join('');
   const buys=d.clusters.buys.map(b=>`<span class="pb-chip" style="color:var(--good)"><b>${b.name}</b> <small>${b.team}</small> ×${b.n}</span>`).join('')||'<span class="muted">none</span>';
   const sells=d.clusters.sells.map(s=>`<span class="pb-chip" style="color:var(--bad)"><b>${s.name}</b> <small>${s.team}</small> ×${s.n}</span>`).join('')||'<span class="muted">none</span>';

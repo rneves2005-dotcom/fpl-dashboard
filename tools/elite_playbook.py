@@ -36,6 +36,7 @@ def main():
     sh = {t["id"]: t["short_name"] for t in bs["teams"]}
     nm = {e["id"]: e["web_name"] for e in bs["elements"]}
     tmof = {e["id"]: e["team"] for e in bs["elements"]}
+    price = {(e["web_name"], sh[e["team"]]): e["now_cost"] / 10 for e in bs["elements"]}
     events = bs["events"]
     GW = next((e["id"] for e in events if e.get("is_current")),
               max((e["id"] for e in events if e.get("finished")), default=1))
@@ -90,6 +91,37 @@ def main():
     crowded = [{"name": k[0], "team": k[1], "hof": h, "s10": s, "nH": nH, "nS": nS}
                for d, k, h, s in sorted(div)[:6] if d < -0.12]
     template = [{"name": k[0], "team": k[1], "n": own[k]} for k in sorted(own, key=lambda k: -own[k])[:12]]
+
+    # ---- positional template (structure, spend, sweet-spot archetype, league-edge) ----
+    SWEET = {"GK": "Budget glue (Kinsky) or pay up for a premium #1",
+             "DEF": "Attacking full-back + a cheap DefCon monster",
+             "MID": "Mid-price do-it-all (goals + pens + DefCon)",
+             "FWD": "Haaland anchor + two mid-price strikers"}
+    SHAPE = {"GK": "1 + rotation bench", "DEF": "{} at the back",
+             "MID": "{} across the middle", "FWD": "{} up top"}
+    positional = []
+    for pos in ("GK", "DEF", "MID", "FWD"):
+        st, sH, sS = collections.Counter(), collections.Counter(), collections.Counter()
+        formc, spend = collections.Counter(), []
+        for m in M:
+            line = [p for p in m["squad"] if p["pos"] == pos]
+            starters = [p for p in line if not p["bench"]]
+            formc[len(starters)] += 1
+            spend.append(sum(price.get((p["name"], p["team"]), 0) for p in starters))
+            for p in starters:   # edge = a name worth STARTING, so count starters only
+                k = (p["name"], p["team"])
+                st[k] += 1
+                (sH if m["group"] == "HoF" else sS)[k] += 1
+        modal = formc.most_common(1)[0][0] if formc else 0
+        top = [{"name": k[0], "team": k[1], "n": c} for k, c in st.most_common(3)]
+        edge = None
+        for d, k in sorted(((sH[k] / nH if nH else 0) - (sS[k] / nS if nS else 0), k) for k in st)[::-1]:
+            if d > 0.12 and st[k] >= 3:
+                edge = {"name": k[0], "team": k[1], "hof": sH[k], "s10": sS[k]}
+                break
+        positional.append({"line": pos, "shape": SHAPE[pos].format(modal), "sweet": SWEET[pos],
+                           "spend": round(sum(spend) / len(spend), 1) if spend else 0,
+                           "top": top, "edge": edge, "nH": nH, "nS": nS})
 
     CHIP = {"wildcard": "Wildcard", "freehit": "Free Hit", "bboost": "Bench Boost", "3xc": "Triple Cap"}
 
@@ -161,7 +193,7 @@ def main():
            "discipline": discipline, "captaincy": captaincy,
            "divergence": {"edge": edge, "crowded": crowded}, "template": template,
            "clusters": clusters, "holding_fire": holding_fire,
-           "archetypes": archetypes, "rulebook": rulebook}
+           "positional": positional, "archetypes": archetypes, "rulebook": rulebook}
     path = os.path.join(HERE, "elite_playbook.json")
     with open(path, "w") as f:
         json.dump(out, f, indent=1)
