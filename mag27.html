@@ -75,6 +75,30 @@ tr.you:hover td{background:#F0D9C3}
 .io-sep{color:var(--ink-faint);margin:0 5px}
 .err{color:var(--bad)}
 .muted{color:var(--ink-muted)}
+/* elite playbook */
+.pb-stats{display:flex;flex-wrap:wrap;gap:10px}
+.pb-stat{flex:1 1 150px;background:var(--bg-card);border:1px solid var(--line);border-radius:3px;padding:9px 12px}
+.pb-stat .k{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
+.pb-stat .v{font-weight:700;font-size:19px;margin-top:2px;line-height:1.1}
+.pb-stat .v small{font-size:11px;color:var(--ink-muted);font-weight:500}
+.pb-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pb-card{background:var(--bg-card);border:1px solid var(--line);border-top:3px solid var(--line-strong);border-radius:3px;padding:11px 13px}
+.pb-card h4{font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.pb-card .or{font-size:11px;color:var(--ink-muted);font-weight:600;white-space:nowrap}
+.pb-card .sty{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:2px;margin:6px 0 4px}
+.sty.safe{background:#DCE8F3;color:#1E4F80}.sty.diff{background:var(--warn-soft);color:var(--warn)}
+.pb-card dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:11px;margin-top:4px}
+.pb-card dt{color:var(--ink-faint);text-transform:uppercase;letter-spacing:.05em;font-size:9px;align-self:center}
+.pb-card dd{text-align:right;font-weight:600}
+.pb-rules{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
+.pb-rule{font-size:11.5px;line-height:1.5;padding:7px 0;border-bottom:1px solid var(--line)}
+.pb-rule b{color:var(--ink);display:block;margin-bottom:1px}
+.pb-rule span{color:var(--ink-muted)}
+.pb-chip{display:inline-block;background:var(--bg-inset);border-radius:2px;padding:2px 8px;margin:0 5px 6px 0;font-size:11px}
+.pb-chip b{font-weight:700}
+.pb-list{font-size:11.5px;line-height:1.8}.pb-list .nm{font-weight:600}
+.pb-list .hof{color:var(--hof)}.pb-list .s10{color:var(--s10)}
+@media(max-width:720px){.pb-cards{grid-template-columns:1fr}.pb-rules{grid-template-columns:1fr}}
 /* modal */
 .ov{position:fixed;inset:0;z-index:50;background:rgba(26,24,21,.5);display:flex;align-items:flex-start;justify-content:center;padding:28px 14px;overflow-y:auto}
 .ov[hidden]{display:none}
@@ -135,6 +159,18 @@ tr.you:hover td{background:#F0D9C3}
     <div class="section-head"><div class="section-title">Classification</div><div class="section-kicker">17 Hall-of-Fame + 10 league strong-10 · tap a manager for their XI</div></div>
     <div class="legend">Ranked by season total. <b>GW</b> = current-gameweek points (net of hits), live while matches play. <b>OR</b> = overall rank. Your own entry is highlighted.</div>
     <table id="classt"><thead></thead><tbody id="classb"><tr><td class="l muted" colspan="6">loading…</td></tr></tbody></table>
+  </div>
+
+  <div class="section" id="playbook">
+    <div class="section-head"><div class="section-title">Elite Playbook</div><div class="section-kicker">what the top managers actually do</div></div>
+    <div class="legend">Distilled from all 27 managers' <b>full season</b> — the habits that separate the leaders, recomputed every deadline. <span class="muted" id="pb-gen"></span></div>
+    <div class="pb-stats" id="pb-disc"><span class="muted">loading…</span></div>
+    <p class="tgrp-h" style="margin-top:16px">Archetypes — three ways to win</p>
+    <div class="pb-cards" id="pb-arch"></div>
+    <p class="tgrp-h" style="margin-top:18px">The invariant rulebook — what every leader shares</p>
+    <div class="pb-rules" id="pb-rules"></div>
+    <p class="tgrp-h" style="margin-top:18px">This week's reads</p>
+    <div class="cols2" id="pb-week"></div>
   </div>
 
   <div class="section">
@@ -349,6 +385,45 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOv();});
 function setSort(k){sortK=k;document.querySelectorAll('#sortg .btn').forEach(b=>b.classList.toggle('on',b.dataset.k===k));render();}
 document.getElementById('sortg').onclick=e=>{const b=e.target.closest('button');if(b)setSort(b.dataset.k);};
 document.getElementById('grpg').onclick=e=>{const b=e.target.closest('button');if(!b)return;grp=b.dataset.g;[...e.currentTarget.children].forEach(c=>c.classList.toggle('on',c===b));render();};
+// ---- Elite Playbook panel (reads the committed, deadline-refreshed tools/elite_playbook.json; same-origin, no proxy) ----
+async function renderPlaybook(){
+  let d;
+  try{ const r=await fetch('tools/elite_playbook.json',{cache:'no-store'}); if(!r.ok) throw 0; d=await r.json(); }
+  catch(e){ const el=document.getElementById('pb-disc'); if(el) el.innerHTML='<span class="muted">Playbook data not published yet — run <b>tools/elite_playbook.py</b> and commit tools/elite_playbook.json.</span>'; return; }
+  const gen=document.getElementById('pb-gen'); if(gen) gen.textContent='· GW'+d.gw+' · generated '+d.generated;
+  const H=d.discipline.HoF,S=d.discipline.S10,A=d.discipline.all;
+  document.getElementById('pb-disc').innerHTML=[
+    ['Hits / season',`${H.avg_hits}<small> HoF</small> · ${S.avg_hits}<small> your league</small>`],
+    ['Took ZERO hits',`${A.zero_hit}<small>/${d.n}</small>`],
+    ['Avg bench wasted',`${A.avg_bench}<small> pts</small>`],
+    ['Holding chips (last 3 GW)',`${d.holding_fire}<small>/${d.n}</small>`],
+  ].map(([k,v])=>`<div class="pb-stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  document.getElementById('pb-arch').innerHTML=d.archetypes.map(a=>{
+    const cls=a.style==='Template-safe'?'safe':'diff';
+    const diffs=a.diffs&&a.diffs.length?a.diffs.join(', '):'—';
+    return `<div class="pb-card"><h4><span>${a.name}</span><span class="or">OR ${a.or.toLocaleString()}</span></h4>
+      <span class="sty ${cls}">${a.style}</span> <span class="badge b-${a.group}">${a.group}</span>
+      <dl><dt>Points</dt><dd>${a.pts}</dd><dt>Hits</dt><dd>${a.hits}</dd><dt>Wildcard</dt><dd>${a.wc}</dd>
+      <dt>Template</dt><dd>${a.template}/15</dd><dt>Shape</dt><dd>${a.formation}</dd>
+      <dt>Differentials</dt><dd>${diffs}</dd><dt>Captain</dt><dd>${a.captain}</dd></dl></div>`;
+  }).join('');
+  document.getElementById('pb-rules').innerHTML=d.rulebook.map(r=>`<div class="pb-rule"><b>${r.rule}</b><span>${r.detail}</span></div>`).join('');
+  const caps=d.captaincy.map(c=>`<span class="pb-chip"><b>${c.name}</b> ${c.n}</span>`).join('');
+  const buys=d.clusters.buys.map(b=>`<span class="pb-chip" style="color:var(--good)"><b>${b.name}</b> <small>${b.team}</small> ×${b.n}</span>`).join('')||'<span class="muted">none</span>';
+  const sells=d.clusters.sells.map(s=>`<span class="pb-chip" style="color:var(--bad)"><b>${s.name}</b> <small>${s.team}</small> ×${s.n}</span>`).join('')||'<span class="muted">none</span>';
+  const edge=d.divergence.edge.map(e=>`<div><span class="nm">${e.name}</span> <small class="muted">${e.team}</small> — <span class="hof">${e.hof}/${e.nH} HoF</span> vs ${e.s10}/${e.nS} league</div>`).join('')||'<span class="muted">—</span>';
+  const crowd=d.divergence.crowded.map(e=>`<div><span class="nm">${e.name}</span> <small class="muted">${e.team}</small> — ${e.s10}/${e.nS} league vs <span class="hof">${e.hof}/${e.nH} HoF</span></div>`).join('')||'<span class="muted">—</span>';
+  document.getElementById('pb-week').innerHTML=`<div>
+      <p class="tgrp-h">Captaincy split</p><div style="margin-bottom:12px">${caps}</div>
+      <p class="tgrp-h io-in">Consensus buys (front-run)</p><div style="margin-bottom:12px">${buys}</div>
+      <p class="tgrp-h io-out">Consensus sells (get out ahead)</p><div>${sells}</div></div>
+    <div>
+      <p class="tgrp-h">Proven-manager edge <span class="muted" style="text-transform:none;letter-spacing:0">— HoF own, your league light</span></p>
+      <div class="pb-list" style="margin-bottom:12px">${edge}</div>
+      <p class="tgrp-h">Your-league crowding <span class="muted" style="text-transform:none;letter-spacing:0">— rivals piled in, HoF cooler</span></p>
+      <div class="pb-list">${crowd}</div></div>`;
+}
+renderPlaybook();
 load();
 </script>
 </body>

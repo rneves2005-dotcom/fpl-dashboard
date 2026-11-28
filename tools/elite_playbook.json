@@ -1,0 +1,398 @@
+{
+ "generated": "2026-11-28 20:38 UTC",
+ "gw": 12,
+ "n": 27,
+ "nH": 17,
+ "nS": 10,
+ "discipline": {
+  "HoF": {
+   "n": 17,
+   "avg_hits": 0.7,
+   "zero_hit": 14,
+   "avg_bench": 109
+  },
+  "S10": {
+   "n": 10,
+   "avg_hits": 3.6,
+   "zero_hit": 4,
+   "avg_bench": 109
+  },
+  "all": {
+   "n": 27,
+   "avg_hits": 1.8,
+   "zero_hit": 18,
+   "avg_bench": 109
+  }
+ },
+ "captaincy": [
+  {
+   "name": "De Cuyper",
+   "team": "BHA",
+   "n": 7
+  },
+  {
+   "name": "Calvert-Lewin",
+   "team": "LEE",
+   "n": 6
+  },
+  {
+   "name": "N.Jackson",
+   "team": "AVL",
+   "n": 4
+  },
+  {
+   "name": "Isak",
+   "team": "LIV",
+   "n": 3
+  },
+  {
+   "name": "Haaland",
+   "team": "MCI",
+   "n": 2
+  },
+  {
+   "name": "Gibbs-White",
+   "team": "NFO",
+   "n": 1
+  }
+ ],
+ "divergence": {
+  "edge": [
+   {
+    "name": "Dubravka",
+    "team": "TOT",
+    "hof": 8,
+    "s10": 1,
+    "nH": 17,
+    "nS": 10
+   },
+   {
+    "name": "Barry",
+    "team": "EVE",
+    "hof": 6,
+    "s10": 0,
+    "nH": 17,
+    "nS": 10
+   },
+   {
+    "name": "Vuskovic",
+    "team": "BHA",
+    "hof": 7,
+    "s10": 1,
+    "nH": 17,
+    "nS": 10
+   },
+   {
+    "name": "Isak",
+    "team": "LIV",
+    "hof": 7,
+    "s10": 1,
+    "nH": 17,
+    "nS": 10
+   },
+   {
+    "name": "Gibbs-White",
+    "team": "NFO",
+    "hof": 5,
+    "s10": 1,
+    "nH": 17,
+    "nS": 10
+   },
+   {
+    "name": "Raya",
+    "team": "ARS",
+    "hof": 10,
+    "s10": 4,
+    "nH": 17,
+    "nS": 10
+   }
+  ],
+  "crowded": [
+   {
+    "name": "Tavernier",
+    "team": "BOU",
+    "hof": 8,
+    "s10": 9,
+    "nH": 17,
+    "nS": 10
+   },
+   {
+    "name": "Kinsky",
+    "team": "TOT",
+    "hof": 9,
+    "s10": 9,
+    "nH": 17,
+    "nS": 10
+   },
+   {
+    "name": "Calvert-Lewin",
+    "team": "LEE",
+    "hof": 4,
+    "s10": 6,
+    "nH": 17,
+    "nS": 10
+   },
+   {
+    "name": "Davis",
+    "team": "IPS",
+    "hof": 2,
+    "s10": 4,
+    "nH": 17,
+    "nS": 10
+   },
+   {
+    "name": "Wirtz",
+    "team": "LIV",
+    "hof": 4,
+    "s10": 5,
+    "nH": 17,
+    "nS": 10
+   },
+   {
+    "name": "Evanilson",
+    "team": "BOU",
+    "hof": 1,
+    "s10": 3,
+    "nH": 17,
+    "nS": 10
+   }
+  ]
+ },
+ "template": [
+  {
+   "name": "Haaland",
+   "team": "MCI",
+   "n": 26
+  },
+  {
+   "name": "Gro\u00df",
+   "team": "BHA",
+   "n": 25
+  },
+  {
+   "name": "N.Jackson",
+   "team": "AVL",
+   "n": 25
+  },
+  {
+   "name": "De Cuyper",
+   "team": "BHA",
+   "n": 22
+  },
+  {
+   "name": "Rogers",
+   "team": "CHE",
+   "n": 22
+  },
+  {
+   "name": "Palmer",
+   "team": "CHE",
+   "n": 19
+  },
+  {
+   "name": "Calafiori",
+   "team": "ARS",
+   "n": 18
+  },
+  {
+   "name": "Kinsky",
+   "team": "TOT",
+   "n": 18
+  },
+  {
+   "name": "Tavernier",
+   "team": "BOU",
+   "n": 17
+  },
+  {
+   "name": "Van Hecke",
+   "team": "TOT",
+   "n": 16
+  },
+  {
+   "name": "Raya",
+   "team": "ARS",
+   "n": 14
+  },
+  {
+   "name": "Muharemovi\u0107",
+   "team": "LEE",
+   "n": 13
+  }
+ ],
+ "clusters": {
+  "buys": [
+   {
+    "name": "Wirtz",
+    "team": "LIV",
+    "n": 7
+   },
+   {
+    "name": "Muharemovi\u0107",
+    "team": "LEE",
+    "n": 6
+   },
+   {
+    "name": "Kinsky",
+    "team": "TOT",
+    "n": 5
+   },
+   {
+    "name": "Calvert-Lewin",
+    "team": "LEE",
+    "n": 4
+   },
+   {
+    "name": "Virgil",
+    "team": "LIV",
+    "n": 3
+   },
+   {
+    "name": "Van Hecke",
+    "team": "TOT",
+    "n": 2
+   }
+  ],
+  "sells": [
+   {
+    "name": "Calafiori",
+    "team": "ARS",
+    "n": 5
+   },
+   {
+    "name": "Dubravka",
+    "team": "TOT",
+    "n": 4
+   },
+   {
+    "name": "Palmer",
+    "team": "CHE",
+    "n": 3
+   },
+   {
+    "name": "Barry",
+    "team": "EVE",
+    "n": 3
+   },
+   {
+    "name": "Cherki",
+    "team": "MCI",
+    "n": 3
+   },
+   {
+    "name": "Schade",
+    "team": "BRE",
+    "n": 2
+   }
+  ]
+ },
+ "chip_timing": [
+  {
+   "chip": "Wildcard",
+   "total": 19,
+   "peak": "GW3",
+   "spread": "GW3:4, GW4:5, GW5:1, GW6:4, GW7:2, GW9:1, GW10:1, GW11:1"
+  },
+  {
+   "chip": "Free Hit",
+   "total": 4,
+   "peak": "GW3",
+   "spread": "GW3:3, GW12:1"
+  },
+  {
+   "chip": "Bench Boost",
+   "total": 19,
+   "peak": "GW1",
+   "spread": "GW1:14, GW2:2, GW7:1, GW11:2"
+  },
+  {
+   "chip": "Triple Cap",
+   "total": 21,
+   "peak": "GW3",
+   "spread": "GW3:12, GW4:5, GW7:4"
+  }
+ ],
+ "holding_fire": 23,
+ "archetypes": [
+  {
+   "name": "Gavin Butler",
+   "group": "HoF",
+   "or": 333,
+   "pts": 807,
+   "hits": 0,
+   "rolls": 7,
+   "wc": "GW4",
+   "template": 10,
+   "diffs": [
+    "Gibbs-White"
+   ],
+   "style": "Template-safe",
+   "captain": "De Cuyper",
+   "formation": "3-5-2"
+  },
+  {
+   "name": "Ole Martin Stabbetorp",
+   "group": "HoF",
+   "or": 5787,
+   "pts": 779,
+   "hits": 0,
+   "rolls": 7,
+   "wc": "GW9",
+   "template": 8,
+   "diffs": [
+    "Silva"
+   ],
+   "style": "Differential",
+   "captain": "De Cuyper",
+   "formation": "5-2-3"
+  },
+  {
+   "name": "Martim Camara",
+   "group": "S10",
+   "or": 9775,
+   "pts": 773,
+   "hits": 0,
+   "rolls": 7,
+   "wc": "GW4",
+   "template": 10,
+   "diffs": [],
+   "style": "Template-safe",
+   "captain": "Calvert-Lewin",
+   "formation": "3-4-3"
+  }
+ ],
+ "rulebook": [
+  {
+   "rule": "Never take a hit",
+   "detail": "HoF avg 0.7 hit-pts vs your league's 3.6. 18/27 took ZERO all season. Bank transfers, strike with two."
+  },
+  {
+   "rule": "Exit dying teams early \u2014 on process, not after the collapse",
+   "detail": "All three top managers purged Man Utd at GW4, eight weeks before 19th. Judge the team, not the name."
+  },
+  {
+   "rule": "Front-run the template one cluster early",
+   "detail": "The winners bought Jackson (GW9), De Cuyper (GW4-6), Tavernier (GW7), Wirtz (GW12) before the crowd completed the cluster."
+  },
+  {
+   "rule": "Sell faders on form, not reputation",
+   "detail": "Jo\u00e3o Pedro and Palmer dumped the week their underlying died \u2014 big names, no mercy."
+  },
+  {
+   "rule": "Chips early & structural",
+   "detail": "Bench Boost GW1, Triple Captain GW3, Wildcard GW4 (or held to GW9 for the mid-season reset). Then pure management."
+  },
+  {
+   "rule": "Captain Haaland by default \u2014 hold through blanks",
+   "detail": "The top-5 rode Haaland through three straight 2-pt blanks. Pivot only when 4-5 elites move together on a bad fixture. Don't win rank on the armband."
+  },
+  {
+   "rule": "Don't churn",
+   "detail": "The clearest 'what not to do' in the data: flip-flopping (sell-buy-sell the same player) cost points every time. Be decisive, then sit still."
+  },
+  {
+   "rule": "Template spine + 2-3 believed differentials",
+   "detail": "~10/15 consensus names, then a couple of concentrated punts you actually trust. Not a cowboy, not pure template."
+  }
+ ]
+}
