@@ -89,7 +89,7 @@ tr:hover td{background:var(--bg-inset)}
   <div class="section">
     <div class="section-head"><div class="section-title">1 · My Squad · Weakest Link</div><div class="section-kicker">projected ppg · cut the biggest upgrade gap</div></div>
     <div class="legend">
-      <b>ppg</b> = projected FPL points/game over your horizon = minutes gate × per-90 output (xG/xA + clean sheets + DefCon) × fixture ease — comparable across attack & defense.
+      <b>ppg</b> = projected FPL points/game over your horizon = recent-minutes gate × <b>recency-blended per-90 output</b> (xG/xA + clean sheets + DefCon) × fixture ease — comparable across attack & defense. Per-90 is season tilted toward last-5 form (65/35 by default; the <b>Last-5</b> toggle raises it to 40/60), so a settling-in signing or a fading role shows up weeks before the season average catches up.
       <b>Share</b> = the player's xGI as a % of his team's total — a weak-team asset needs a HIGH share to be worth it (the Mbeumo/Wissa-at-Brentford test; read it next to the team code).
       The <span class="tag trap">CUT</span> is the <b>weakest link</b>: biggest gap to the best replacement at its position (not merely the lowest ppg). <span class="tag fade">FIT?</span> injury risk · <span class="tag fade">MINS ⏱</span> curated forward minutes risk the data can't see yet (e.g. a returning starter) · <span class="tag exo">BENCH</span>. <span style="color:var(--warn)">⚠</span> = penalty taker — pens are COUNTED as the real points they are; the flag + the suggestion's team code just let you judge pen-reliance and team strength yourself (a great taker on a weak team). Respects Horizon + Season/Last-5.
       <b>Team-quality gate:</b> projected attack + clean-sheet output is tilted ±12% by each team's blended xGD (season + last-5), so a high per-90 on a sinking side is discounted (appearance + DefCon floors are left intact — they bank even in a 0-4); and the engine will <b>never suggest transferring INTO a bottom-6 xGD team</b>. <span style="color:var(--bad)">▼</span> marks one of your own players on such a team.
@@ -261,18 +261,24 @@ async function load(){
     S('loading '+playedGws.length+' gameweeks of xG…');
     const lives=await Promise.all(playedGws.map(gw=>fpl('/event/'+gw+'/live/').then(d=>[gw,d]).catch(()=>[gw,null])));
     // teamXG[gw][teamId] = sum player expected_goals
-    const txg={}, pmin={};
+    const txg={}, pmin={}, pout={};
     lives.forEach(([gw,d])=>{
       if(!d) return; const m={};
-      d.elements.forEach(x=>{const t=pteam[x.id]; const mn=parseFloat(x.stats.minutes||0);
-        if(t){m[t]=(m[t]||0)+parseFloat(x.stats.expected_goals||0);}
+      d.elements.forEach(x=>{const t=pteam[x.id]; const st=x.stats, mn=parseFloat(st.minutes||0);
+        if(t){m[t]=(m[t]||0)+parseFloat(st.expected_goals||0);}
         (pmin[x.id]=pmin[x.id]||[]).push([gw,mn]);
+        (pout[x.id]=pout[x.id]||[]).push([gw,parseFloat(st.expected_goals||0),parseFloat(st.expected_assists||0),parseFloat(st.defensive_contribution||0),mn]);
       });
       txg[gw]=m;
     });
     // RECENT minutes per player (last 4 GWs) — reflects current role, not a season avg dragged by pre-transfer weeks
     const recMpg={};
     for(const id in pmin){const a=pmin[id].sort((p,q)=>p[0]-q[0]).slice(-4); recMpg[id]=a.reduce((s,r)=>s+r[1],0)/(a.length||1);}
+    // RECENT per-90 OUTPUT (last 5 GWs, built from the live feed we already loaded) — xG/xA/DefCon per 90,
+    // blended with the (stable) season rate in expPPG so the engine tilts toward form without chasing 5-game noise.
+    const recOut={};
+    for(const id in pout){const a=pout[id].sort((p,q)=>p[0]-q[0]).slice(-5); const mn=a.reduce((s,r)=>s+r[4],0);
+      if(mn>=90) recOut[id]={xg90:a.reduce((s,r)=>s+r[1],0)/mn*90, xa90:a.reduce((s,r)=>s+r[2],0)/mn*90, dc90:a.reduce((s,r)=>s+r[3],0)/mn*90};}
 
     // Build per-team season + last5 from fixtures
     const T={};
@@ -319,7 +325,7 @@ async function load(){
     const _v=Object.values(T),avgXGF=_v.reduce((s,o)=>s+o.xgfpg,0)/_v.length,avgXGA=_v.reduce((s,o)=>s+o.xgapg,0)/_v.length;
     const curGw=(boot.events.find(e=>e.is_current)||{}).id||playedGws[playedGws.length-1];
     const byCode={}; boot.elements.forEach(e=>byCode[e.code]=e);
-    MODEL={T,teams,avgXGF,avgXGA,byId:Object.fromEntries(boot.elements.map(e=>[e.id,e])),byCode,elements:boot.elements,curGw,recMpg};
+    MODEL={T,teams,avgXGF,avgXGA,byId:Object.fromEntries(boot.elements.map(e=>[e.id,e])),byCode,elements:boot.elements,curGw,recMpg,recOut};
     document.getElementById('asof').textContent='GW'+(playedGws[playedGws.length-1]||'—')+' · '+new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
     computeProjections();
     renderTargets(); renderProcess(); renderFixtures();
@@ -389,10 +395,15 @@ function expPPG(e){
   const playShare=mpg/90;
   const app=Math.min(mpg/60,1)*2;
   const per90=m=>parseFloat(e[m]||0)/e.minutes*90;
-  const xg90=per90('expected_goals'), xa90=per90('expected_assists'); // pens COUNTED — they're real points; season basis smooths the pen-frequency variance
+  // recency-weighted blend: stable SEASON per-90 tilted toward LAST-5 form (recW). Catches a settling-in
+  // signing or a fading role weeks before the season average does, without the noise of a pure 5-game sample.
+  // The Season/Last-5 toggle now raises the tilt on player output too (not just team fixtures). Pens COUNTED.
+  const recW=BASIS==='l5'?0.6:0.35, ro=MODEL.recOut&&MODEL.recOut[e.id];
+  const bl=(s,r)=>ro?(1-recW)*s+recW*r:s;
+  const xg90=bl(per90('expected_goals'),ro&&ro.xg90), xa90=bl(per90('expected_assists'),ro&&ro.xa90);
   const gv={1:6,2:6,3:5,4:4}[e.element_type], csVal={1:4,2:4,3:1,4:0}[e.element_type];
   const attMult=tm.fixAttMult||1, pCS=Math.exp(-(tm.projDef||tm.xgapg||1.4));
-  const dc90=parseFloat(e.defensive_contribution_per_90||0);
+  const dc90=bl(parseFloat(e.defensive_contribution_per_90||0),ro&&ro.dc90);
   const pDefCon=e.element_type===2?clamp((dc90-2)/10,0,0.85):e.element_type===3?clamp((dc90-4)/14,0,0.5):0;
   const coP=e.chance_of_playing_next_round;
   const avail=coP!=null?coP/100:(e.status==='a'?1:e.status==='d'?0.75:0.2);

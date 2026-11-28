@@ -53,8 +53,8 @@ def build_model():
     fixtures = get(f"{FPL}/fixtures/")
     played_gws = sorted({f["event"] for f in fixtures if f["event"] and (f["finished"] or f["started"])})
 
-    # team xG per gw + player minutes per gw
-    txg, pmin = {}, {}
+    # team xG per gw + player minutes/output per gw
+    txg, pmin, pout = {}, {}, {}
     for gw in played_gws:
         try:
             d = get(f"{FPL}/event/{gw}/live/")
@@ -63,10 +63,14 @@ def build_model():
         m = {}
         for x in d["elements"]:
             t = pteam.get(x["id"])
-            mn = float(x["stats"].get("minutes", 0) or 0)
+            s = x["stats"]
+            mn = float(s.get("minutes", 0) or 0)
             if t:
-                m[t] = m.get(t, 0) + float(x["stats"].get("expected_goals", 0) or 0)
+                m[t] = m.get(t, 0) + float(s.get("expected_goals", 0) or 0)
             pmin.setdefault(x["id"], []).append((gw, mn))
+            pout.setdefault(x["id"], []).append((gw, float(s.get("expected_goals", 0) or 0),
+                                                 float(s.get("expected_assists", 0) or 0),
+                                                 float(s.get("defensive_contribution", 0) or 0), mn))
         txg[gw] = m
 
     # recent minutes: last 4 GW average (current role, not season-avg dragged by old weeks)
@@ -74,6 +78,16 @@ def build_model():
     for pid, arr in pmin.items():
         a = sorted(arr)[-4:]
         rec_mpg[pid] = sum(r[1] for r in a) / (len(a) or 1)
+
+    # recent per-90 OUTPUT: last 5 GWs (xG/xA/DefCon per 90), blended with season in exp_ppg (recency tilt)
+    rec_out = {}
+    for pid, arr in pout.items():
+        a = sorted(arr)[-5:]
+        mn = sum(r[4] for r in a)
+        if mn >= 90:
+            rec_out[pid] = {"xg90": sum(r[1] for r in a) / mn * 90,
+                            "xa90": sum(r[2] for r in a) / mn * 90,
+                            "dc90": sum(r[3] for r in a) / mn * 90}
 
     # per-team season model from fixtures
     T = {tid: {**teams[tid], "pl": 0, "xgf": 0.0, "xga": 0.0, "hist": [], "next": []} for tid in teams}
@@ -139,7 +153,7 @@ def build_model():
     cur_gw = cur_event["id"] if cur_event else (played_gws[-1] if played_gws else 1)
 
     return {"T": T, "teams": teams, "by_id": by_id, "by_code": by_code, "elements": els,
-            "rec_mpg": rec_mpg, "cur_gw": cur_gw, "weak": weak,
+            "rec_mpg": rec_mpg, "rec_out": rec_out, "cur_gw": cur_gw, "weak": weak,
             "last_played": played_gws[-1] if played_gws else None}
 
 
@@ -153,12 +167,17 @@ def exp_ppg(M, e):
     play_share = mpg / 90
     app = min(mpg / 60, 1) * 2
     per90 = lambda k: float(e.get(k, 0) or 0) / e["minutes"] * 90
-    xg90, xa90 = per90("expected_goals"), per90("expected_assists")
+    # recency-weighted blend: season per-90 (stable) tilted toward last-5 form. Mirrors process.html (season basis).
+    ro = M.get("rec_out", {}).get(e["id"])
+    recW = 0.35
+    bl = lambda s, r: (1 - recW) * s + recW * r if ro else s
+    xg90 = bl(per90("expected_goals"), ro["xg90"] if ro else 0)
+    xa90 = bl(per90("expected_assists"), ro["xa90"] if ro else 0)
     gv = {1: 6, 2: 6, 3: 5, 4: 4}[e["element_type"]]
     cs_val = {1: 4, 2: 4, 3: 1, 4: 0}[e["element_type"]]
     att_mult = tm.get("fixAttMult", 1)
     p_cs = math.exp(-(tm.get("projDef") or tm.get("xgapg") or 1.4))
-    dc90 = float(e.get("defensive_contribution_per_90", 0) or 0)
+    dc90 = bl(float(e.get("defensive_contribution_per_90", 0) or 0), ro["dc90"] if ro else 0)
     if e["element_type"] == 2:
         p_defcon = clamp((dc90 - 2) / 10, 0, 0.85)
     elif e["element_type"] == 3:
