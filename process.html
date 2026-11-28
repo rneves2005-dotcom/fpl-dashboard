@@ -89,7 +89,7 @@ tr:hover td{background:var(--bg-inset)}
   <div class="section">
     <div class="section-head"><div class="section-title">1 · My Squad · Weakest Link</div><div class="section-kicker">projected ppg · cut the biggest upgrade gap</div></div>
     <div class="legend">
-      <b>ppg</b> = projected FPL points/game over your horizon = recent-minutes gate × <b>recency-blended per-90 output</b> (xG/xA + clean sheets + DefCon) × fixture ease — comparable across attack & defense. Per-90 is season tilted toward last-5 form (65/35 by default; the <b>Last-5</b> toggle raises it to 40/60), so a settling-in signing or a fading role shows up weeks before the season average catches up.
+      <b>ppg</b> = projected FPL points/game over your horizon = recent-minutes gate × <b>recency-blended per-90 output</b> (xG/xA + clean sheets + DefCon) × fixture ease — comparable across attack & defense. Per-90 is season tilted toward last-5 form (<b>80/20 by default</b>, backtest-tuned — a heavier tilt hurt rate prediction; the <b>Last-5</b> toggle raises it to 65/35), so a settling-in signing or a fading role shows up weeks before the season average catches up.
       <b>Share</b> = the player's xGI as a % of his team's total — a weak-team asset needs a HIGH share to be worth it (the Mbeumo/Wissa-at-Brentford test; read it next to the team code).
       The <span class="tag trap">CUT</span> is the <b>weakest link</b>: biggest gap to the best replacement at its position (not merely the lowest ppg). <span class="tag fade">FIT?</span> injury risk · <span class="tag fade">MINS ⏱</span> curated forward minutes risk the data can't see yet (e.g. a returning starter) · <span class="tag exo">BENCH</span>. <span style="color:var(--warn)">⚠</span> = penalty taker — pens are COUNTED as the real points they are; the flag + the suggestion's team code just let you judge pen-reliance and team strength yourself (a great taker on a weak team). Respects Horizon + Season/Last-5.
       <b>Team-quality gate:</b> projected attack + clean-sheet output is tilted ±12% by each team's blended xGD (season + last-5), so a high per-90 on a sinking side is discounted (appearance + DefCon floors are left intact — they bank even in a 0-4); and the engine will <b>never suggest transferring INTO a bottom-6 xGD team</b>. <span style="color:var(--bad)">▼</span> marks one of your own players on such a team.
@@ -398,7 +398,7 @@ function expPPG(e){
   // recency-weighted blend: stable SEASON per-90 tilted toward LAST-5 form (recW). Catches a settling-in
   // signing or a fading role weeks before the season average does, without the noise of a pure 5-game sample.
   // The Season/Last-5 toggle now raises the tilt on player output too (not just team fixtures). Pens COUNTED.
-  const recW=BASIS==='l5'?0.6:0.35, ro=MODEL.recOut&&MODEL.recOut[e.id];
+  const recW=BASIS==='l5'?0.35:0.2, ro=MODEL.recOut&&MODEL.recOut[e.id]; // backtest-tuned: light tilt (heavy recency hurt rate prediction)
   const bl=(s,r)=>ro?(1-recW)*s+recW*r:s;
   const xg90=bl(per90('expected_goals'),ro&&ro.xg90), xa90=bl(per90('expected_assists'),ro&&ro.xa90);
   const gv={1:6,2:6,3:5,4:4}[e.element_type], csVal={1:4,2:4,3:1,4:0}[e.element_type];

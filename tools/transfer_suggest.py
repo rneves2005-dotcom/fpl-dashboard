@@ -168,8 +168,9 @@ def exp_ppg(M, e):
     app = min(mpg / 60, 1) * 2
     per90 = lambda k: float(e.get(k, 0) or 0) / e["minutes"] * 90
     # recency-weighted blend: season per-90 (stable) tilted toward last-5 form. Mirrors process.html (season basis).
+    # Weight backtest-tuned to 0.20 — forward-3 optimum; heavier recency degraded rate prediction (see blend backtest).
     ro = M.get("rec_out", {}).get(e["id"])
-    recW = 0.35
+    recW = 0.2
     bl = lambda s, r: (1 - recW) * s + recW * r if ro else s
     xg90 = bl(per90("expected_goals"), ro["xg90"] if ro else 0)
     xa90 = bl(per90("expected_assists"), ro["xa90"] if ro else 0)
