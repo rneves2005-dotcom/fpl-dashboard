@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-28 20:38 UTC",
+ "generated": "2026-11-28 20:51 UTC",
  "gw": 12,
  "n": 27,
  "nH": 17,
@@ -286,32 +286,6 @@
    }
   ]
  },
- "chip_timing": [
-  {
-   "chip": "Wildcard",
-   "total": 19,
-   "peak": "GW3",
-   "spread": "GW3:4, GW4:5, GW5:1, GW6:4, GW7:2, GW9:1, GW10:1, GW11:1"
-  },
-  {
-   "chip": "Free Hit",
-   "total": 4,
-   "peak": "GW3",
-   "spread": "GW3:3, GW12:1"
-  },
-  {
-   "chip": "Bench Boost",
-   "total": 19,
-   "peak": "GW1",
-   "spread": "GW1:14, GW2:2, GW7:1, GW11:2"
-  },
-  {
-   "chip": "Triple Cap",
-   "total": 21,
-   "peak": "GW3",
-   "spread": "GW3:12, GW4:5, GW7:4"
-  }
- ],
  "holding_fire": 23,
  "archetypes": [
   {
