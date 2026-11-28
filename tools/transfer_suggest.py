@@ -76,7 +76,7 @@ def build_model():
         rec_mpg[pid] = sum(r[1] for r in a) / (len(a) or 1)
 
     # per-team season model from fixtures
-    T = {tid: {**teams[tid], "pl": 0, "xgf": 0.0, "xga": 0.0, "next": []} for tid in teams}
+    T = {tid: {**teams[tid], "pl": 0, "xgf": 0.0, "xga": 0.0, "hist": [], "next": []} for tid in teams}
     played = sorted([f for f in fixtures if (f["finished"] or f["started"]) and f["event"]], key=lambda x: x["event"])
     for f in played:
         gw, hg, ag = f["event"], f["team_h_score"], f["team_a_score"]
@@ -89,9 +89,24 @@ def build_model():
             o["pl"] += 1
             o["xgf"] += xf
             o["xga"] += xa
+            o["hist"].append((xf, xa))
     for o in T.values():
         o["xgfpg"] = o["xgf"] / o["pl"] if o["pl"] else 0
         o["xgapg"] = o["xga"] / o["pl"] if o["pl"] else 0
+        o["xgd"] = o["xgf"] - o["xga"]
+        l5 = o["hist"][-5:]
+        o["l5n"] = len(l5)
+        o["l5xgd"] = sum(xf - xa for xf, xa in l5)
+
+    # TEAM-QUALITY GATE — blended per-game xGD (60% season + 40% last-5), normalized to a ±12%
+    # multiplier (teamQ) + a bottom-6 "don't buy into a sinking team" exclusion set. Mirrors process.html.
+    def q_of(o):
+        return 0.6 * (o["xgd"] / o["pl"] if o["pl"] else 0) + 0.4 * (o["l5xgd"] / o["l5n"] if o["l5n"] else 0)
+    max_abs_q = max([abs(q_of(o)) for o in T.values()] + [0.01])
+    for o in T.values():
+        o["q"] = q_of(o)
+        o["teamQ"] = clamp(1 + 0.12 * (o["q"] / max_abs_q), 0.85, 1.12)
+    weak = set(sorted(T, key=lambda t: q_of(T[t]))[:6])
 
     # next 5 fixtures
     upcoming = sorted([f for f in fixtures if not f["finished"] and not f["started"] and f["event"]], key=lambda x: x["event"])
@@ -124,7 +139,8 @@ def build_model():
     cur_gw = cur_event["id"] if cur_event else (played_gws[-1] if played_gws else 1)
 
     return {"T": T, "teams": teams, "by_id": by_id, "by_code": by_code, "elements": els,
-            "rec_mpg": rec_mpg, "cur_gw": cur_gw, "last_played": played_gws[-1] if played_gws else None}
+            "rec_mpg": rec_mpg, "cur_gw": cur_gw, "weak": weak,
+            "last_played": played_gws[-1] if played_gws else None}
 
 
 def exp_ppg(M, e):
@@ -154,7 +170,8 @@ def exp_ppg(M, e):
     attack_pts = (xg90 * gv + xa90 * 3) * att_mult * play_share
     cs_pts = cs_val * p_cs * min(mpg / 70, 1)
     dc_pts = 2 * p_defcon * play_share
-    ppg = (app + attack_pts + cs_pts + dc_pts) * avail
+    tq = tm.get("teamQ", 1)  # team-quality gate: discount attack + CS by team process; app + DefCon floors intact
+    ppg = (app + (attack_pts + cs_pts) * tq + dc_pts) * avail
     risk = MINUTES_RISK.get(e["web_name"])
     if risk:
         ppg *= 0.85
@@ -167,6 +184,8 @@ def best_upgrade(M, own, pool, budget):
     best = None
     for c in pool:
         if c["element_type"] != own["element_type"] or c["id"] == own["id"]:
+            continue
+        if c["team"] in M["weak"]:  # team-quality gate: never suggest transferring INTO a bottom-6 xGD team
             continue
         if budget is not None and c["now_cost"] > budget:
             continue
@@ -247,7 +266,7 @@ def fmt_table(M, rows, is_classic, err):
         e = r["e"]
         cut = weak and e["id"] == weak["e"]["id"]
         sig = "CUT" if cut else ("MINS" if r["flag"] == "mins" else "FIT?" if r["flag"] == "fit?" else "BENCH" if r.get("bench") else "")
-        cap = " ©" if r.get("isC") else ""
+        cap = (" ▼" if e["team"] in M["weak"] else "") + (" ©" if r.get("isC") else "")
         price = f"£{e['now_cost']/10:.1f}" if is_classic else "—"
         if r["up"]:
             u = r["up"]
@@ -268,7 +287,9 @@ def main():
     drows = squad_rows(M, M["sq"]["draft"], M["sq"]["fa"], "draft")
 
     print(f"TRANSFER SUGGESTER · process-board method · GW{M['cur_gw']} (last played GW{M['last_played']})")
-    print(f"Horizon: next {HORIZON} · season basis · bank £{M['sq']['bank']:.1f}\n")
+    print(f"Horizon: next {HORIZON} · season basis · bank £{M['sq']['bank']:.1f}")
+    gated = ", ".join(sorted(M["teams"][t]["name"] for t in M["weak"]))
+    print(f"Team-quality gate · bottom-6 xGD, no buys INTO (▼): {gated}\n")
 
     print("== CLASSIC (entry 37889) ==")
     ct, cweak = fmt_table(M, crows, True, M["sq"]["classicErr"])
@@ -286,8 +307,9 @@ def main():
         print(f"\n  >> CUT: {dweak['e']['web_name']} ({POS[dweak['e']['element_type']]}, ppg {dweak['ppg']:.2f})"
               f"  ->  FA {u['e']['web_name']} ({M['teams'][u['e']['team']]['name']}, +{u['gap']:.2f} ppg)")
 
-    print("\n(ppg = projected FPL points/game over the horizon. CUT = biggest starter upgrade-gap. "
-          "pens counted; ⚠ = pen-taker. Report-only — suggestions, never executed.)")
+    print("\n(ppg = projected FPL points/game over the horizon, team-quality-adjusted. CUT = biggest starter "
+          "upgrade-gap. pens counted; ⚠ = pen-taker; ▼ = bottom-6 xGD team (attack/CS output discounted, "
+          "and never an upgrade target). Report-only — suggestions, never executed.)")
 
 
 if __name__ == "__main__":

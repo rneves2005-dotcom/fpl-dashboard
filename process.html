@@ -92,6 +92,7 @@ tr:hover td{background:var(--bg-inset)}
       <b>ppg</b> = projected FPL points/game over your horizon = minutes gate × per-90 output (xG/xA + clean sheets + DefCon) × fixture ease — comparable across attack & defense.
       <b>Share</b> = the player's xGI as a % of his team's total — a weak-team asset needs a HIGH share to be worth it (the Mbeumo/Wissa-at-Brentford test; read it next to the team code).
       The <span class="tag trap">CUT</span> is the <b>weakest link</b>: biggest gap to the best replacement at its position (not merely the lowest ppg). <span class="tag fade">FIT?</span> injury risk · <span class="tag fade">MINS ⏱</span> curated forward minutes risk the data can't see yet (e.g. a returning starter) · <span class="tag exo">BENCH</span>. <span style="color:var(--warn)">⚠</span> = penalty taker — pens are COUNTED as the real points they are; the flag + the suggestion's team code just let you judge pen-reliance and team strength yourself (a great taker on a weak team). Respects Horizon + Season/Last-5.
+      <b>Team-quality gate:</b> projected attack + clean-sheet output is tilted ±12% by each team's blended xGD (season + last-5), so a high per-90 on a sinking side is discounted (appearance + DefCon floors are left intact — they bank even in a 0-4); and the engine will <b>never suggest transferring INTO a bottom-6 xGD team</b>. <span style="color:var(--bad)">▼</span> marks one of your own players on such a team.
     </div>
     <div class="squad-grid">
       <div><div class="section-kicker" style="margin-bottom:4px">Classic · 940453 · bank £<span id="sq-bank">—</span></div><table id="t-classic"><thead></thead><tbody></tbody></table></div>
@@ -221,6 +222,7 @@ const shareOf=e=>{const o=MODEL.T[e.team];const x=parseFloat(e.expected_goals||0
 const S=(m)=>document.getElementById('status').textContent=m;
 
 let MODEL=null;       // computed team data
+let WEAK=new Set();   // bottom-6 teams by blended xGD — gated as upgrade targets
 let BASIS='season';   // 'season' | 'l5'
 let HORIZON=5;        // next N fixtures
 let FORM_POS=0;       // form filter: 0=all, 1/2/3/4 = GK/DEF/MID/FWD
@@ -294,6 +296,15 @@ async function load(){
       o.l5n=l5.length; o.l5xfpg=o.l5n?o.l5xf/o.l5n:0; o.l5xapg=o.l5n?o.l5xa/o.l5n:0;
       o.l5pts=l5.reduce((s,h)=>s+(h.gfor>h.gag?3:h.gfor===h.gag?1:0),0);
     });
+
+    // TEAM-QUALITY GATE — blended per-game xGD (60% season + 40% last-5), normalized to a modest
+    // ±12% multiplier, plus a bottom-6 "don't buy into a sinking team" exclusion set. Corrects the
+    // model's weak-team-talisman bias: a high per-90 on a 19th-place side rarely converts, and a
+    // collapsing team's season xGI overstates its future output. Freefall-aware via the L5 term.
+    const qOf=o=>0.6*(o.pl?o.xgd/o.pl:0)+0.4*(o.l5n?o.l5xgd/o.l5n:0);
+    const maxAbsQ=Math.max(0.01,...Object.values(T).map(o=>Math.abs(qOf(o))));
+    Object.values(T).forEach(o=>{o.q=qOf(o); o.teamQ=clamp(1+0.12*(o.q/maxAbsQ),0.85,1.12);});
+    WEAK=new Set(Object.values(T).slice().sort((a,b)=>a.q-b.q).slice(0,6).map(o=>o.id));
 
     // Next 5 fixtures per team
     const upcoming=fixtures.filter(f=>!f.finished&&!f.started&&f.event).sort((a,b)=>a.event-b.event);
@@ -387,7 +398,8 @@ function expPPG(e){
   const avail=coP!=null?coP/100:(e.status==='a'?1:e.status==='d'?0.75:0.2);
   const attackPts=(xg90*gv+xa90*3)*attMult*playShare;
   const csPts=csVal*pCS*Math.min(mpg/70,1), dcPts=2*pDefCon*playShare;
-  let ppg=(app+attackPts+csPts+dcPts)*avail;
+  const tq=tm.teamQ||1; // team-quality gate: discount attack + clean-sheet by team process; leave appearance + DefCon floors intact (they accrue even in a 0-4)
+  let ppg=(app+(attackPts+csPts)*tq+dcPts)*avail;
   const risk=MINUTES_RISK[e.web_name]; if(risk) ppg*=0.85; // mild haircut — flags the risk without nuking a player who's still starting (uncertain until the teamsheet)
   return {ppg,mpg,avail,risk,flag:risk?'mins':(avail<0.6?'fit?':'')};
 }
@@ -410,6 +422,7 @@ function bestUpgrade(ownE,pool,budget){
   const cur=expPPG(ownE).ppg; let best=null;
   pool.forEach(c=>{
     if(c.element_type!==ownE.element_type||c.id===ownE.id) return;
+    if(WEAK.has(c.team)) return; // team-quality gate: never suggest transferring INTO a bottom-6 xGD team
     if(budget!=null&&c.now_cost>budget) return;
     const av=c.chance_of_playing_next_round, avail=av!=null?av/100:(c.status==='a'?1:0.3);
     if(avail<0.75) return;
@@ -439,7 +452,7 @@ function renderSquadTable(id,rows,isClassic,err){
     const sig=cut?'<span class="tag trap">CUT</span>':r.flag==='mins'?`<span class="tag fade" title="${r.risk||''}">MINS ⏱</span>`:r.flag==='fit?'?'<span class="tag fade">FIT?</span>':r.bench?'<span class="tag exo">BENCH</span>':'';
     const up=r.up?`${r.up.e.web_name} <span style="color:var(--ink-muted);font-size:10px">${MODEL.teams[r.up.e.team].name} ${(shareOf(r.up.e)*100).toFixed(0)}%</span>${r.up.pen?' <span style="color:var(--warn)" title="penalty taker — pens counted; judge pen-reliance + team strength">⚠</span>':''} <span style="color:var(--good);font-weight:600">+${r.up.gap.toFixed(2)}</span>`:'<span style="color:var(--ink-faint)">— none better</span>';
     return `<tr${cut?' style="background:var(--bad-soft)"':''}>
-      <td class="l team">${r.e.web_name}${penTaker(r.e)?' <span style="color:var(--warn)" title="penalty taker — xG pen-aided">⚠</span>':''}${r.isC?' ©':''}</td>
+      <td class="l team">${r.e.web_name}${penTaker(r.e)?' <span style="color:var(--warn)" title="penalty taker — xG pen-aided">⚠</span>':''}${WEAK.has(r.e.team)?' <span style="color:var(--bad)" title="bottom-6 team xGD — weak/declining side; its attack + CS output is discounted, and the gate won\'t suggest buying INTO such a team">▼</span>':''}${r.isC?' ©':''}</td>
       <td class="l">${pos[r.e.element_type]}</td>
       <td class="num">${isClassic?'£'+(r.e.now_cost/10).toFixed(1):'—'}</td>
       <td class="num">${Math.round(r.mpg)}'</td>
