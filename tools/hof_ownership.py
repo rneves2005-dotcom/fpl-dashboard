@@ -31,6 +31,10 @@ POS={1:'GK',2:'DEF',3:'MID',4:'FWD'}
 
 boot=get('https://fantasy.premierleague.com/api/bootstrap-static/')
 EL={e['id']:(e['web_name'],e['team'],e['element_type']) for e in boot['elements']}
+# public (whole-field) signal: overall ownership % + this-GW net transfers (the chase)
+OWN={e['id']:(float(e['selected_by_percent']),
+              int(e.get('transfers_in_event',0))-int(e.get('transfers_out_event',0)))
+     for e in boot['elements']}
 TEAM={t['id']:t['short_name'] for t in boot['teams']}
 CUR=max([e['id'] for e in boot['events'] if e['is_current']] or [e['id'] for e in boot['events'] if e['finished']] or [1])
 GWS=list(range(1,CUR+1))
@@ -93,8 +97,10 @@ for e in allp:
     A={str(gw):adds[(e,gw)] for gw in GWS if (e,gw) in adds}
     D={str(gw):drops[(e,gw)] for gw in GWS if (e,gw) in drops}
     trend=curc-(counts[-4] if len(counts)>=4 else counts[0])   # net ownership change over last 3 GWs
+    ow,pnet=OWN.get(e,(0.0,0))                                  # public ownership % + this-GW net transfers
     players.append({'name':w,'team':TEAM.get(tm,'?'),'pos':POS.get(pt,'?'),'mine':e in mine,
-                    'cur':curc,'peak':peak,'trend':trend,'rising':emerging,'counts':counts,'adds':A,'drops':D})
+                    'cur':curc,'peak':peak,'trend':trend,'rising':emerging,'own':round(ow,1),'pnet':pnet,
+                    'counts':counts,'adds':A,'drops':D})
 # most-owned now at top; tiebreak peak, then name
 players.sort(key=lambda p:(-p['cur'],-p['peak'],p['name']))
 

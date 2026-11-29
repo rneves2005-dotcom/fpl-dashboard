@@ -68,6 +68,11 @@ table.ow tbody th .cb.miss{background:var(--warn)}
 table.ow tbody th .tr{font-size:9px;font-weight:700;margin-left:5px;vertical-align:1px}
 table.ow tbody th .tr.up{color:var(--good)}
 table.ow tbody th .tr.dn{color:var(--bad)}
+table.ow tbody th .pub{font-size:9px;color:var(--ink-faint);font-weight:500;margin-top:3px;clear:both;line-height:1.2}
+table.ow tbody th .pub b{color:var(--ink-muted);font-weight:600}
+table.ow tbody th .pu{font-weight:700;margin-left:3px}
+table.ow tbody th .pu.up{color:var(--good)}
+table.ow tbody th .pu.dn{color:var(--bad)}
 /* by-manager grid */
 .tm-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
 .tm-sc{flex:0 0 auto;min-width:104px;background:var(--bg-card);border:1px solid var(--line);border-radius:3px;padding:7px 10px}
@@ -113,7 +118,7 @@ table.tm td.latest{background:var(--you-soft)}
 
   <!-- OWNERSHIP EVOLUTION VIEW -->
   <div id="view-own">
-    <div class="legend">Rows = players, <b>most-owned now at the top</b>. Each cell is how many of the 17 HoF owned that player that week (heat = ownership level). When a manager <b style="color:var(--good)">▲ adds</b> or <b style="color:var(--bad)">▼ drops</b> a player, their name shows in that week — so you can read how the template built. The ownership badge is <b style="color:var(--good)">green ✓</b> if the player is in <b>your</b> squad, <b style="color:var(--warn)">amber</b> if you don't own it — slice by position and filter to <b>Missing</b> for the biggest template gaps. The <b style="color:var(--good)">▲</b>/<b style="color:var(--bad)">▼</b> by a name is its ownership change over the last 3 GW, so a riser and a fader at the same count read differently (Wirtz ▲ vs DCL ▼); filter to <b>Rising</b> for front-run targets. Free-Hit weeks excluded; wildcards counted. Shown: players ever owned by 5+ of the 17, plus emerging names with a 3+ consensus add in the last 3 GW. <span class="muted" id="ow-gen"></span></div>
+    <div class="legend">Rows = players, <b>most-owned now at the top</b>. Each cell is how many of the 17 HoF owned that player that week (heat = ownership level). When a manager <b style="color:var(--good)">▲ adds</b> or <b style="color:var(--bad)">▼ drops</b> a player, their name shows in that week — so you can read how the template built. The ownership badge is <b style="color:var(--good)">green ✓</b> if the player is in <b>your</b> squad, <b style="color:var(--warn)">amber</b> if you don't own it — slice by position and filter to <b>Missing</b> for the biggest template gaps. The <b style="color:var(--good)">▲</b>/<b style="color:var(--bad)">▼</b> by a name is its ownership change over the last 3 GW, so a riser and a fader at the same count read differently (Wirtz ▲ vs DCL ▼); filter to <b>Rising</b> for front-run targets. Under each name, <b>field</b> = the whole game's ownership % and this-GW net transfers (<b style="color:var(--good)">▲</b> the field is buying, <b style="color:var(--bad)">▼</b> selling): a big <b style="color:var(--good)">▲</b> with a low elite count = a <b>field template forming</b> (chase it before the price runs — e.g. Wirtz), not an elite edge. Free-Hit weeks excluded; wildcards counted. Shown: players ever owned by 5+ of the 17, plus emerging names with a 3+ consensus add in the last 3 GW. <span class="muted" id="ow-gen"></span></div>
     <p class="tgrp-h"><span class="seg-l">Position</span>
       <span class="seg" id="pos-seg"><button class="sg on" data-p="all">All</button><button class="sg" data-p="GK">GK</button><button class="sg" data-p="DEF">DEF</button><button class="sg" data-p="MID">MID</button><button class="sg" data-p="FWD">FWD</button></span>
       <span class="seg-l" style="margin-left:6px">Your squad</span>
@@ -146,6 +151,7 @@ table.tm td.latest{background:var(--you-soft)}
 <script>
 const TM_TC={ARS:'#EF0107',AVL:'#95BFE5',BHA:'#0057B8',BOU:'#DA291C',BRE:'#E30613',CHE:'#034694',COV:'#4B9CD3',CRY:'#1B458F',EVE:'#274488',FUL:'#6b7280',HUL:'#F5A623',IPS:'#3A64A3',LEE:'#E3B505',LIV:'#C8102E',MCI:'#6CABDD',MUN:'#DA291C',NEW:'#52525b',NFO:'#DD0000',SUN:'#EB172B',TOT:'#132257'};
 function names(a){return a.length<=5?a.join(', '):a.slice(0,5).join(', ')+' +'+(a.length-5);}
+function fmtK(n){const a=Math.abs(n);return a>=1e6?(a/1e6).toFixed(1)+'m':a>=1e3?Math.round(a/1e3)+'k':''+a;}
 function owScroll(toEnd){const sc=document.getElementById('ow-scroll');if(sc)sc.scrollLeft=toEnd?sc.scrollWidth:0;}
 function tmScroll(toEnd){const sc=document.getElementById('tm-scroll');if(sc)sc.scrollLeft=toEnd?sc.scrollWidth:0;}
 function tmHL(el){const p=el.getAttribute('data-pid'),on=el.classList.contains('on');
@@ -175,7 +181,9 @@ async function renderOwnership(){
     const dlt=p.trend||0;
     const trb=dlt>0?`<span class="tr up" title="+${dlt} HoF owners over last 3 GW">▲${dlt}</span>`:dlt<0?`<span class="tr dn" title="${dlt} HoF owners over last 3 GW">▼${-dlt}</span>`:'';
     const td=dlt>0?'up':dlt<0?'dn':'flat';
-    return `<tr data-pos="${p.pos}" data-mine="${p.mine?1:0}" data-trend="${td}"><th scope="row">${p.name}${trb}<span class="tm">${p.team} ${p.pos}</span><span class="cb ${p.mine?'own':'miss'}">${p.mine?'✓':''}${p.cur}</span>${pkt}</th>${tds}</tr>`;
+    const po=p.own||0, pn=p.pnet||0, pcls=pn>0?'up':pn<0?'dn':'', parr=pn>0?'▲':pn<0?'▼':'';
+    const pub=`<div class="pub"><b>field</b> ${po.toFixed(1)}%${pn!==0?` <span class="pu ${pcls}" title="${pn>0?'+':''}${pn.toLocaleString()} net transfers this GW">${parr}${fmtK(pn)}</span>`:''}</div>`;
+    return `<tr data-pos="${p.pos}" data-mine="${p.mine?1:0}" data-trend="${td}"><th scope="row">${p.name}${trb}<span class="tm">${p.team} ${p.pos}</span><span class="cb ${p.mine?'own':'miss'}">${p.mine?'✓':''}${p.cur}</span>${pkt}${pub}</th>${tds}</tr>`;
   }).join('');
   applyOwFilter();
 }
