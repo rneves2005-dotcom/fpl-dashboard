@@ -65,6 +65,9 @@ table.ow td.latest{box-shadow:inset 0 0 0 2px var(--you-soft)}
 .seg-l{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);font-weight:600}
 table.ow tbody th .cb.own{background:var(--good)}
 table.ow tbody th .cb.miss{background:var(--warn)}
+table.ow tbody th .tr{font-size:9px;font-weight:700;margin-left:5px;vertical-align:1px}
+table.ow tbody th .tr.up{color:var(--good)}
+table.ow tbody th .tr.dn{color:var(--bad)}
 /* by-manager grid */
 .tm-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
 .tm-sc{flex:0 0 auto;min-width:104px;background:var(--bg-card);border:1px solid var(--line);border-radius:3px;padding:7px 10px}
@@ -110,11 +113,13 @@ table.tm td.latest{background:var(--you-soft)}
 
   <!-- OWNERSHIP EVOLUTION VIEW -->
   <div id="view-own">
-    <div class="legend">Rows = players, <b>most-owned now at the top</b>. Each cell is how many of the 17 HoF owned that player that week (heat = ownership level). When a manager <b style="color:var(--good)">▲ adds</b> or <b style="color:var(--bad)">▼ drops</b> a player, their name shows in that week — so you can read how the template built. The ownership badge is <b style="color:var(--good)">green ✓</b> if the player is in <b>your</b> squad, <b style="color:var(--warn)">amber</b> if you don't own it — slice by position and filter to <b>Missing</b> to see the biggest template gaps. Free-Hit weeks excluded; wildcards counted. Shown: players ever owned by 5+ of the 17. <span class="muted" id="ow-gen"></span></div>
+    <div class="legend">Rows = players, <b>most-owned now at the top</b>. Each cell is how many of the 17 HoF owned that player that week (heat = ownership level). When a manager <b style="color:var(--good)">▲ adds</b> or <b style="color:var(--bad)">▼ drops</b> a player, their name shows in that week — so you can read how the template built. The ownership badge is <b style="color:var(--good)">green ✓</b> if the player is in <b>your</b> squad, <b style="color:var(--warn)">amber</b> if you don't own it — slice by position and filter to <b>Missing</b> for the biggest template gaps. The <b style="color:var(--good)">▲</b>/<b style="color:var(--bad)">▼</b> by a name is its ownership change over the last 3 GW, so a riser and a fader at the same count read differently (Wirtz ▲ vs DCL ▼); filter to <b>Rising</b> for front-run targets. Free-Hit weeks excluded; wildcards counted. Shown: players ever owned by 5+ of the 17, plus emerging names with a 3+ consensus add in the last 3 GW. <span class="muted" id="ow-gen"></span></div>
     <p class="tgrp-h"><span class="seg-l">Position</span>
       <span class="seg" id="pos-seg"><button class="sg on" data-p="all">All</button><button class="sg" data-p="GK">GK</button><button class="sg" data-p="DEF">DEF</button><button class="sg" data-p="MID">MID</button><button class="sg" data-p="FWD">FWD</button></span>
       <span class="seg-l" style="margin-left:6px">Your squad</span>
       <span class="seg" id="own-seg"><button class="sg on" data-o="all">All</button><button class="sg" data-o="mine">Owned</button><button class="sg" data-o="miss">Missing</button></span>
+      <span class="seg-l" style="margin-left:6px">Trend</span>
+      <span class="seg" id="trend-seg"><button class="sg on" data-t="all">All</button><button class="sg" data-t="up">▲ Rising</button><button class="sg" data-t="dn">▼ Fading</button></span>
       <span class="muted" id="ow-count" style="margin-left:auto"></span>
     </p>
     <p class="tgrp-h">Players × gameweek · running HoF ownership
@@ -167,17 +172,21 @@ async function renderOwnership(){
       const dl=dr?`<span class="ow-drop" title="${dr.join(', ')}">▼ ${names(dr)}</span>`:'';
       return `<td class="${gw===LAST?'latest':''}" style="background:rgba(43,107,63,${a.toFixed(3)})">${num}${al}${dl}</td>`;
     }).join('');
-    return `<tr data-pos="${p.pos}" data-mine="${p.mine?1:0}"><th scope="row">${p.name}<span class="tm">${p.team} ${p.pos}</span><span class="cb ${p.mine?'own':'miss'}">${p.mine?'✓':''}${p.cur}</span>${pkt}</th>${tds}</tr>`;
+    const dlt=p.trend||0;
+    const trb=dlt>0?`<span class="tr up" title="+${dlt} HoF owners over last 3 GW">▲${dlt}</span>`:dlt<0?`<span class="tr dn" title="${dlt} HoF owners over last 3 GW">▼${-dlt}</span>`:'';
+    const td=dlt>0?'up':dlt<0?'dn':'flat';
+    return `<tr data-pos="${p.pos}" data-mine="${p.mine?1:0}" data-trend="${td}"><th scope="row">${p.name}${trb}<span class="tm">${p.team} ${p.pos}</span><span class="cb ${p.mine?'own':'miss'}">${p.mine?'✓':''}${p.cur}</span>${pkt}</th>${tds}</tr>`;
   }).join('');
   applyOwFilter();
 }
-let posF='all', ownF='all';
+let posF='all', ownF='all', trendF='all';
 function applyOwFilter(){
   let shown=0;
   document.querySelectorAll('#ow tbody tr').forEach(tr=>{
     const okP=posF==='all'||tr.dataset.pos===posF;
     const okO=ownF==='all'||(ownF==='mine'&&tr.dataset.mine==='1')||(ownF==='miss'&&tr.dataset.mine==='0');
-    const show=okP&&okO; tr.hidden=!show; if(show)shown++;
+    const okT=trendF==='all'||tr.dataset.trend===trendF;
+    const show=okP&&okO&&okT; tr.hidden=!show; if(show)shown++;
   });
   const c=document.getElementById('ow-count'); if(c)c.textContent=shown+' shown';
 }
@@ -223,6 +232,7 @@ function setView(v){
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setView(b.dataset.v);});
 document.getElementById('pos-seg').addEventListener('click',e=>{const b=e.target.closest('.sg');if(!b)return;posF=b.dataset.p;[...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));applyOwFilter();});
 document.getElementById('own-seg').addEventListener('click',e=>{const b=e.target.closest('.sg');if(!b)return;ownF=b.dataset.o;[...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));applyOwFilter();});
+document.getElementById('trend-seg').addEventListener('click',e=>{const b=e.target.closest('.sg');if(!b)return;trendF=b.dataset.t;[...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));applyOwFilter();});
 renderOwnership();
 </script>
 </body>

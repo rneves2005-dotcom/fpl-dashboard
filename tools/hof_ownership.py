@@ -81,16 +81,20 @@ for mid in owns:
 allp=set()
 for mid in owns:
     for gw in GWS: allp|=owns[mid][gw]
+RECENT=GWS[-3:]                            # last 3 gameweeks (for emerging/trend)
 players=[]
 for e in allp:
     counts=[sum(1 for mid in owns if e in owns[mid][gw]) for gw in GWS]
     peak=max(counts); curc=counts[-1]
-    if peak<PEAK_MIN: continue
+    # emerging = had a 3+ consensus add in any of the last 3 GWs (front-run target, even if total still low)
+    emerging=any(len(adds.get((e,gw),[]))>=3 for gw in RECENT)
+    if peak<PEAK_MIN and not emerging: continue
     w,tm,pt=EL.get(e,('?',0,0))
     A={str(gw):adds[(e,gw)] for gw in GWS if (e,gw) in adds}
     D={str(gw):drops[(e,gw)] for gw in GWS if (e,gw) in drops}
+    trend=curc-(counts[-4] if len(counts)>=4 else counts[0])   # net ownership change over last 3 GWs
     players.append({'name':w,'team':TEAM.get(tm,'?'),'pos':POS.get(pt,'?'),'mine':e in mine,
-                    'cur':curc,'peak':peak,'counts':counts,'adds':A,'drops':D})
+                    'cur':curc,'peak':peak,'trend':trend,'rising':emerging,'counts':counts,'adds':A,'drops':D})
 # most-owned now at top; tiebreak peak, then name
 players.sort(key=lambda p:(-p['cur'],-p['peak'],p['name']))
 
