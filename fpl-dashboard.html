@@ -1269,10 +1269,26 @@ tbody tr.row-you:hover { background: var(--warn-soft); }
 
   <!-- TAB: Standings (real PL table) -->
   <div class="main-tab-panel" id="tab-standings">
+    <style>
+      #tab-standings .stand-viewseg{display:inline-flex;background:var(--bg-inset);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px;margin-bottom:12px}
+      #tab-standings .stand-viewseg button{border:0;background:none;cursor:pointer;font:600 12px/1 inherit;color:var(--ink-muted);padding:6px 13px;border-radius:6px}
+      #tab-standings .stand-viewseg button.on{background:var(--accent);color:#fff}
+      .fm-form{display:inline-flex;gap:3px}
+      .fm-pill{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:4px;font:800 10px/1 'Inter',system-ui,sans-serif;color:#fff;flex-shrink:0}
+      .fm-W{background:var(--good)} .fm-D{background:var(--warn)} .fm-L{background:var(--bad)}
+      .fm-none{background:transparent;color:var(--ink-muted);border:1px dashed var(--line)}
+      .fm-pill.fm-live{box-shadow:0 0 0 1.5px var(--bg-card),0 0 0 3px currentColor}
+      .fm-delta{font:800 10px/1 'Inter',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+      .fm-delta.up{color:var(--good)} .fm-delta.dn{color:var(--bad)} .fm-delta.lv{color:var(--ink-muted)}
+    </style>
     <div class="section">
       <div class="section-head">
-        <div class="section-title">Premier League Table</div>
+        <div class="section-title" id="stand-title">Premier League Table</div>
         <div class="section-kicker">Live · computed from results</div>
+      </div>
+      <div class="stand-viewseg" id="stand-viewseg">
+        <button class="on" onclick="setStandingsView('table', this)">Full table</button>
+        <button onclick="setStandingsView('form', this)">Form · last 5</button>
       </div>
       <div id="standings-table"><div class="loading">Loading standings...</div></div>
     </div>
@@ -2861,13 +2877,23 @@ function renderFDR(){
     : `Your <b>defenders &amp; GK</b> fixtures, coloured by how many goals the opponent <b>scores</b> per game — greener = blunter attack = easier clean sheet. <b>Sc/Cn</b> = scored / conceded per game.`;
 }
 
+let standingsView = 'table';   // 'table' | 'form'
+function setStandingsView(v, btn) {
+  standingsView = v;
+  document.querySelectorAll('#stand-viewseg button').forEach(b => b.classList.toggle('on', b === btn));
+  const t = document.getElementById('stand-title');
+  if (t) t.textContent = v === 'form' ? 'Form Table — last 5' : 'Premier League Table';
+  renderStandings();
+}
+
 function renderStandings() {
   const el = document.getElementById('standings-table');
   if (!el) return;
   if (!STATE.bootstrap || !STATE.allFixtures) { el.innerHTML = '<div class="loading">No fixture data</div>'; return; }
   const tbl = {};
-  STATE.bootstrap.teams.forEach(t => tbl[t.id] = { name: t.name, short: t.short_name, code: t.code, P:0,W:0,D:0,L:0,GF:0,GA:0,Pts:0 });
-  STATE.allFixtures.filter(f => f.started && f.team_h_score != null).forEach(f => {
+  STATE.bootstrap.teams.forEach(t => tbl[t.id] = { id: t.id, name: t.name, short: t.short_name, code: t.code, P:0,W:0,D:0,L:0,GF:0,GA:0,Pts:0 });
+  const played = STATE.allFixtures.filter(f => f.started && f.team_h_score != null);
+  played.forEach(f => {
     const h = tbl[f.team_h], a = tbl[f.team_a];
     if (!h || !a) return;
     const hs = f.team_h_score, as = f.team_a_score;
@@ -2879,6 +2905,8 @@ function renderStandings() {
   });
   const rows = Object.values(tbl).map(r => ({ ...r, GD: r.GF - r.GA }))
     .sort((x, y) => y.Pts - x.Pts || y.GD - x.GD || y.GF - x.GF || x.name.localeCompare(y.name));
+  const leaguePos = {}; rows.forEach((r, i) => leaguePos[r.id] = i + 1);   // full-table rank for the form delta
+  if (standingsView === 'form') { el.innerHTML = buildFormTable(played, tbl, leaguePos); return; }
   const body = rows.map((r, i) => {
     const pos = i + 1;
     let zone = '';
@@ -2898,6 +2926,62 @@ function renderStandings() {
     <thead><tr><th class="c">#</th><th>Club</th><th class="c">P</th><th class="c">W</th><th class="c">D</th><th class="c">L</th><th class="c">GF</th><th class="c">GA</th><th class="c">GD</th><th class="c">Pts</th></tr></thead>
     <tbody>${body}</tbody></table>
     <div class="stand-legend"><span><i style="background:var(--good)"></i>Champions League</span><span><i style="background:var(--blue)"></i>Europa</span><span><i style="background:var(--bad)"></i>Relegation</span><span><span class="stand-live" style="margin-left:0">LIVE</span>in-progress · provisional</span></div>`;
+}
+
+// ===== Form table — last 5 results per team (same live feed as the full table) =====
+function buildFormTable(played, teamsById, leaguePos) {
+  const tm = STATE.teamMap;
+  const byTeam = {};
+  STATE.bootstrap.teams.forEach(t => byTeam[t.id] = []);
+  played.forEach(f => {
+    const ko = f.kickoff_time ? Date.parse(f.kickoff_time) : (f.event || 0) * 1e10;  // order by kickoff, fallback GW
+    const live = !f.finished_provisional;
+    if (byTeam[f.team_h]) byTeam[f.team_h].push({ ko, gf: f.team_h_score, ga: f.team_a_score, opp: f.team_a, home: true, live });
+    if (byTeam[f.team_a]) byTeam[f.team_a].push({ ko, gf: f.team_a_score, ga: f.team_h_score, opp: f.team_h, home: false, live });
+  });
+  const rows = Object.keys(byTeam).map(id => {
+    const ms = byTeam[id].sort((a, b) => a.ko - b.ko).slice(-5);   // last 5, oldest→newest
+    let W = 0, D = 0, L = 0, GF = 0, GA = 0, Pts = 0, live = false;
+    const seq = ms.map(m => {
+      GF += m.gf; GA += m.ga; let r;
+      if (m.gf > m.ga) { W++; Pts += 3; r = 'W'; }
+      else if (m.gf < m.ga) { L++; r = 'L'; }
+      else { D++; Pts++; r = 'D'; }
+      if (m.live) live = true;
+      return { r, m };
+    });
+    const t = teamsById[id];
+    return { id: +id, name: t.name, code: t.code, n: ms.length, W, D, L, GF, GA, GD: GF - GA, Pts, seq, live };
+  }).sort((x, y) => y.Pts - x.Pts || y.GD - x.GD || y.GF - x.GF || x.name.localeCompare(y.name));
+
+  const body = rows.map((r, i) => {
+    const pos = i + 1;
+    const badge = `https://resources.premierleague.com/premierleague/badges/50/t${r.code}.png`;
+    const lp = leaguePos[r.id], delta = lp - pos;   // + = form rank better than table rank (hot)
+    const dchip = delta > 0 ? `<span class="fm-delta up" title="Form rank ${pos} vs table position ${lp} — running hot">▲${delta}</span>`
+                : delta < 0 ? `<span class="fm-delta dn" title="Form rank ${pos} vs table position ${lp} — running cold">▼${-delta}</span>`
+                : `<span class="fm-delta lv" title="Form rank matches table position ${lp}">—</span>`;
+    const pills = r.seq.map(s => {
+      const opp = tm[s.m.opp] ? tm[s.m.opp].short : '?', ha = s.m.home ? 'H' : 'A';
+      const tip = `${ha} v ${opp} ${s.m.gf}-${s.m.ga}${s.m.live ? ' (live)' : ''}`;
+      return `<span class="fm-pill fm-${s.r}${s.m.live ? ' fm-live' : ''}" title="${tip}">${s.r}</span>`;
+    }).join('');
+    const pad = Array.from({ length: Math.max(0, 5 - r.n) }).map(() => `<span class="fm-pill fm-none" title="no match">·</span>`).join('');
+    const liveTag = r.live ? '<span class="stand-live" title="Form window includes a match in progress">LIVE</span>' : '';
+    return `<tr class="stand-row${r.live ? ' live' : ''}">
+      <td class="c" style="width:26px;color:var(--ink-muted)">${pos}</td>
+      <td><span class="stand-team"><img class="stand-badge" src="${badge}" alt="" onerror="this.style.display='none'"><span class="pname">${r.name}</span>${liveTag}</span></td>
+      <td class="c"><span class="fm-form">${pills}${pad}</span></td>
+      <td class="c">${dchip}</td>
+      <td class="c">${r.W}</td><td class="c">${r.D}</td><td class="c">${r.L}</td>
+      <td class="c">${r.GF}</td><td class="c">${r.GA}</td><td class="c">${r.GD > 0 ? '+' : ''}${r.GD}</td>
+      <td class="c" style="font-weight:800">${r.Pts}</td>
+    </tr>`;
+  }).join('');
+  return `<table>
+    <thead><tr><th class="c">#</th><th>Club</th><th class="c">Last 5</th><th class="c" title="Form rank vs league position">±Table</th><th class="c">W</th><th class="c">D</th><th class="c">L</th><th class="c">GF</th><th class="c">GA</th><th class="c">GD</th><th class="c">Pts</th></tr></thead>
+    <tbody>${body}</tbody></table>
+    <div class="stand-legend"><span><span class="fm-pill fm-W">W</span>win</span><span><span class="fm-pill fm-D">D</span>draw</span><span><span class="fm-pill fm-L">L</span>loss</span><span><span class="fm-delta up">▲</span>hotter than table</span><span><span class="fm-delta dn">▼</span>colder</span><span><span class="stand-live" style="margin-left:0">LIVE</span>includes in-progress</span><span style="color:var(--ink-muted)">oldest → newest, left to right</span></div>`;
 }
 
 // ===== Top scorers — from bootstrap elements =====
