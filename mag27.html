@@ -154,7 +154,7 @@ table.tm td{padding:5px;border-bottom:1px solid var(--line);vertical-align:top;m
     <div class="masthead-right" id="asof">—</div>
   </div>
   <div class="nav">
-    <a href="index.html">Home</a><a href="fpl-dashboard.html">Dashboard</a><a href="xmin.html">Minutes</a><a href="scores.html">Scores</a><a href="transfers.html">Transfers</a><a href="process.html">Process</a><span style="color:var(--accent);font-weight:600">Mag 27</span>
+    <a href="index.html">Home</a><a href="fpl-dashboard.html">Dashboard</a><a href="xmin.html">Minutes</a><a href="scores.html">Scores</a><a href="transfers.html">Transfers</a><a href="process.html">Process</a><a href="matrix.html">Matrix</a><span style="color:var(--accent);font-weight:600">Mag 27</span>
   </div>
 
   <div class="bar">
@@ -195,13 +195,9 @@ table.tm td{padding:5px;border-bottom:1px solid var(--line);vertical-align:top;m
     <div class="cols2" id="pb-week"></div>
   </div>
 
-  <div class="section" id="matrix">
-    <div class="section-head"><div class="section-title">Transfer Matrix</div><div class="section-kicker">17 HoF · players added week by week</div></div>
-    <div class="legend">Every player each of the 17 Hall-of-Fame managers transferred <b>in</b>, GW2–now. Free-Hit weeks removed (they revert); wildcards kept and tagged <span class="tm-wc" style="margin:0">WC</span>. <b style="color:var(--warn)">Gilded</b> chips = 3+ HoF bought the same name that week (consensus buy). Rows ordered most-disciplined first; <span class="muted">◯</span> = season total in. Tap a name to trace it across the grid. <span class="muted" id="tm-gen"></span></div>
-    <p class="tgrp-h">Consensus buy of each week</p>
-    <div class="tm-strip" id="tm-strip"><span class="muted">loading…</span></div>
-    <p class="tgrp-h" style="margin-top:14px">The matrix</p>
-    <div class="tm-scroll"><table class="tm" id="tm"><thead></thead><tbody id="tm-body"><tr><td class="l muted">loading…</td></tr></tbody></table></div>
+  <div class="section">
+    <div class="section-head"><div class="section-title">Transfer Matrix</div><div class="section-kicker">full grid → its own page</div></div>
+    <div class="legend">The 17-HoF weekly transfer grid — who added which player each gameweek, consensus cluster buys gilded, wildcards tagged, Free-Hit weeks excluded — now lives on its own page: <a href="matrix.html" style="color:var(--accent);font-weight:600">open the Transfer Matrix →</a></div>
   </div>
 
   <div class="section">
@@ -499,7 +495,6 @@ async function renderMatrix(){
   }).join('');
 }
 renderPlaybook();
-renderMatrix();
 load();
 </script>
 </body>
