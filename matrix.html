@@ -31,18 +31,40 @@ html,body{background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sa
 .legend{font-size:11px;color:var(--ink-muted);margin:2px 0 12px;line-height:1.6}
 .legend b{color:var(--ink)}
 .muted{color:var(--ink-muted)}
-.tgrp-h{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted);margin:0 0 6px;font-weight:600;display:flex;align-items:center;gap:10px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 4px}
+.tgrp-h{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted);margin:0 0 6px;font-weight:600;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+/* view toggle */
+.tabs{display:inline-flex;border:1px solid var(--line-strong);border-radius:2px;overflow:hidden;margin:4px 0 12px}
+.tab{font-size:11px;letter-spacing:.05em;text-transform:uppercase;font-weight:500;padding:6px 14px;background:transparent;color:var(--ink);border:0;border-right:1px solid var(--line);cursor:pointer}
+.tab:last-child{border-right:0}
+.tab.on{background:var(--ink);color:var(--bg)}
+[hidden]{display:none!important}
 .jb{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:transparent;border:1px solid var(--line-strong);border-radius:2px;padding:3px 9px;cursor:pointer}
 .jb:hover{background:var(--ink);color:var(--bg)}
-/* consensus strip */
+/* ownership heatmap */
+.ow-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:3px;margin-top:6px}
+table.ow{border-collapse:separate;border-spacing:0;width:100%;font-size:11px}
+table.ow thead th{position:sticky;top:0;background:var(--bg-inset);z-index:3;font-weight:600;color:var(--ink-muted);font-size:10px;letter-spacing:.04em;padding:7px;text-align:center;border-bottom:1px solid var(--line-strong);white-space:nowrap}
+table.ow thead th:first-child{left:0;z-index:4;text-align:left;min-width:158px}
+table.ow thead th.latest{background:var(--you-soft);color:var(--you)}
+table.ow tbody th{position:sticky;left:0;background:var(--bg-card);z-index:2;text-align:left;font-weight:600;font-size:12px;padding:6px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line-strong);white-space:nowrap;min-width:158px}
+table.ow tbody th .tm{color:var(--ink-faint);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;margin-left:4px}
+table.ow tbody th .cb{float:right;font-weight:700;font-size:11px;background:var(--good);color:#fff;border-radius:10px;padding:0 7px;margin-left:6px}
+table.ow tbody th .pk{float:right;font-size:9px;color:var(--bad);margin:2px 0 0 6px;font-weight:600}
+table.ow td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:top;min-width:118px;padding:4px 5px;text-align:center}
+table.ow td.latest{box-shadow:inset 0 0 0 2px var(--you-soft)}
+.ow-n{font-weight:700;font-size:13px}
+.ow-z{color:#D9D2C4}
+.ow-add{display:block;color:var(--good);font-size:9px;font-weight:600;line-height:1.3;margin-top:2px}
+.ow-drop{display:block;color:var(--bad);font-size:9px;font-weight:600;line-height:1.3;margin-top:1px}
+.heat-key{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--ink-muted)}
+.heat-key i{width:16px;height:11px;display:inline-block;border:1px solid var(--line)}
+/* by-manager grid */
 .tm-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
 .tm-sc{flex:0 0 auto;min-width:104px;background:var(--bg-card);border:1px solid var(--line);border-radius:3px;padding:7px 10px}
 .tm-sc.now{border-color:var(--you);box-shadow:0 0 0 1px var(--you)}
 .tm-sc .g{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin-bottom:4px}
 .tm-sc .p{font-size:11px;font-weight:500;border-left:3px solid var(--tc,var(--line-strong));padding-left:6px;margin:3px 0}
 .tm-sc .p b{color:var(--warn);font-weight:700}
-/* matrix */
 .tm-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:3px;margin-top:8px}
 table.tm{border-collapse:separate;border-spacing:0;width:100%;font-size:11px}
 table.tm thead th{position:sticky;top:0;background:var(--bg-inset);z-index:3;font-weight:600;color:var(--ink-muted);font-size:10px;letter-spacing:.04em;padding:8px;text-align:left;border-bottom:1px solid var(--line-strong);white-space:nowrap}
@@ -66,44 +88,83 @@ table.tm td.latest{background:var(--you-soft)}
 <div class="page">
   <div class="masthead">
     <div class="masthead-left">Rui Neves · FPL</div>
-    <div class="masthead-title">Transfer <em>Matrix</em></div>
+    <div class="masthead-title">HoF <em>Matrix</em></div>
     <div class="masthead-right" id="asof">—</div>
   </div>
   <div class="nav">
     <a href="index.html">Home</a><a href="fpl-dashboard.html">Dashboard</a><a href="xmin.html">Minutes</a><a href="scores.html">Scores</a><a href="transfers.html">Transfers</a><a href="process.html">Process</a><a href="mag27.html">Mag 27</a><span style="color:var(--accent);font-weight:600">Matrix</span>
   </div>
 
-  <div class="section-head"><div class="section-title">17 HoF · Transfers In, Week by Week</div><div class="section-kicker" id="hd-gw">—</div></div>
-  <div class="legend">Every player each of the 17 Hall-of-Fame managers transferred <b>in</b>, GW2→now. Free-Hit weeks removed (they revert); wildcards kept and tagged <span class="tm-wc" style="margin:0">WC</span>. <b style="color:var(--warn)">Gilded</b> chips = 3+ HoF bought the same name that week (consensus buy). Rows ordered most-disciplined first; <span class="muted">◯</span> = season total in. The current gameweek column is tinted; the grid opens there. Tap a name to trace it across the grid. <span class="muted" id="tm-gen"></span></div>
+  <div class="section-head"><div class="section-title" id="hd">17 HoF · Ownership</div><div class="section-kicker" id="hd-gw">—</div></div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-v="own">Ownership evolution</button>
+    <button class="tab" data-v="mgr">By manager</button>
+  </div>
 
-  <p class="tgrp-h">Consensus buy of each week</p>
-  <div class="tm-strip" id="tm-strip"><span class="muted">loading…</span></div>
+  <!-- OWNERSHIP EVOLUTION VIEW -->
+  <div id="view-own">
+    <div class="legend">Rows = players, <b>most-owned now at the top</b>. Each cell is how many of the 17 HoF owned that player that week (heat = ownership level). When a manager <b style="color:var(--good)">▲ adds</b> or <b style="color:var(--bad)">▼ drops</b> a player, their name shows in that week — so you can read how the template built. Free-Hit weeks excluded; wildcards counted. Shown: players ever owned by 5+ of the 17. <span class="muted" id="ow-gen"></span></div>
+    <p class="tgrp-h">Players × gameweek · running HoF ownership
+      <span class="heat-key"><i style="background:rgba(43,107,63,.1)"></i><i style="background:rgba(43,107,63,.32)"></i><i style="background:rgba(43,107,63,.56)"></i> low → high</span>
+      <button class="jb" onclick="owScroll(0)">⇤ GW1</button><button class="jb" onclick="owScroll(1)">now ⇥</button>
+    </p>
+    <div class="ow-scroll" id="ow-scroll"><table class="ow" id="ow"><thead></thead><tbody id="ow-body"><tr><td class="muted" style="padding:10px">loading…</td></tr></tbody></table></div>
+  </div>
 
-  <p class="tgrp-h" style="margin-top:14px">The matrix
-    <span class="bar" style="margin:0">
-      <button class="jb" onclick="tmScroll(0)">⇤ GW2</button>
-      <button class="jb" onclick="tmScroll(1)">latest ⇥</button>
-    </span>
-  </p>
-  <div class="tm-scroll" id="tm-scroll"><table class="tm" id="tm"><thead></thead><tbody id="tm-body"><tr><td class="muted" style="padding:10px">loading…</td></tr></tbody></table></div>
+  <!-- BY-MANAGER VIEW -->
+  <div id="view-mgr" hidden>
+    <div class="legend">Rows = the 17 managers (most-disciplined first; <span class="muted">◯</span> = season total in). Each cell shows the players that manager transferred <b>in</b> that week. <b style="color:var(--warn)">Gilded</b> = 3+ HoF added the same name that week. Wildcards tagged <span class="tm-wc" style="margin:0">WC</span>; Free-Hit weeks excluded. Tap a name to trace it. <span class="muted" id="tm-gen"></span></div>
+    <p class="tgrp-h">Consensus buy of each week</p>
+    <div class="tm-strip" id="tm-strip"><span class="muted">loading…</span></div>
+    <p class="tgrp-h" style="margin-top:14px">The matrix
+      <button class="jb" onclick="tmScroll(0)">⇤ GW2</button><button class="jb" onclick="tmScroll(1)">latest ⇥</button>
+    </p>
+    <div class="tm-scroll" id="tm-scroll"><table class="tm" id="tm"><thead></thead><tbody id="tm-body"></tbody></table></div>
+  </div>
 
-  <div class="foot">Source: FPL API (entry history + transfers for the 17 Hall-of-Fame managers) via <code>tools/hof_matrix.py</code>, refreshed after every deadline. Free-Hit weeks are excluded because those transfers revert the following gameweek. Manager set = <code>hof_manager_ids.json</code>.</div>
+  <div class="foot">Source: FPL API (entry history + GW1 squad + transfers for the 17 Hall-of-Fame managers), via <code>tools/hof_ownership.py</code> and <code>tools/hof_matrix.py</code>, refreshed after every deadline. Free-Hit weeks are excluded because those transfers revert. Manager set = <code>hof_manager_ids.json</code>.</div>
 </div>
 
 <script>
 const TM_TC={ARS:'#EF0107',AVL:'#95BFE5',BHA:'#0057B8',BOU:'#DA291C',BRE:'#E30613',CHE:'#034694',COV:'#4B9CD3',CRY:'#1B458F',EVE:'#274488',FUL:'#6b7280',HUL:'#F5A623',IPS:'#3A64A3',LEE:'#E3B505',LIV:'#C8102E',MCI:'#6CABDD',MUN:'#DA291C',NEW:'#52525b',NFO:'#DD0000',SUN:'#EB172B',TOT:'#132257'};
+function names(a){return a.length<=5?a.join(', '):a.slice(0,5).join(', ')+' +'+(a.length-5);}
+function owScroll(toEnd){const sc=document.getElementById('ow-scroll');if(sc)sc.scrollLeft=toEnd?sc.scrollWidth:0;}
+function tmScroll(toEnd){const sc=document.getElementById('tm-scroll');if(sc)sc.scrollLeft=toEnd?sc.scrollWidth:0;}
 function tmHL(el){const p=el.getAttribute('data-pid'),on=el.classList.contains('on');
   document.querySelectorAll('.tm-chip.on').forEach(c=>c.classList.remove('on'));
   if(!on)document.querySelectorAll('.tm-chip').forEach(c=>{if(c.getAttribute('data-pid')===p)c.classList.add('on');});}
-function tmScroll(toEnd){const sc=document.getElementById('tm-scroll');if(sc)sc.scrollLeft=toEnd?sc.scrollWidth:0;}
+
+// ---- Ownership evolution ----
+async function renderOwnership(){
+  let d;
+  try{ const r=await fetch('tools/hof_ownership.json',{cache:'no-store'}); if(!r.ok) throw 0; d=await r.json(); }
+  catch(e){ document.getElementById('ow-body').innerHTML='<tr><td class="muted" style="padding:10px">Ownership data not published yet — run <b>tools/hof_ownership.py</b>.</td></tr>'; return; }
+  const LAST=d.gws[d.gws.length-1], N=d.n;
+  document.getElementById('hd-gw').textContent='GW1–GW'+LAST+' · '+N+' managers · '+d.players.length+' players';
+  document.getElementById('ow-gen').textContent='· generated '+d.generated;
+  document.getElementById('asof').textContent='GW'+d.gw;
+  document.querySelector('#ow thead').innerHTML='<tr><th>Player</th>'+d.gws.map(gw=>`<th class="${gw===LAST?'latest':''}">GW${gw}${gw===LAST?'·now':''}</th>`).join('')+'</tr>';
+  document.querySelector('#ow tbody').innerHTML=d.players.map(p=>{
+    const pkt=p.peak>p.cur?`<span class="pk">pk${p.peak}</span>`:'';
+    const tds=d.gws.map((gw,i)=>{
+      const c=p.counts[i], a=c>0?(0.10+0.46*(c/N)):0;
+      const num=c>0?`<span class="ow-n">${c}</span>`:'<span class="ow-z">·</span>';
+      const ad=p.adds[String(gw)], dr=p.drops[String(gw)];
+      const al=ad?`<span class="ow-add" title="${ad.join(', ')}">▲ ${names(ad)}</span>`:'';
+      const dl=dr?`<span class="ow-drop" title="${dr.join(', ')}">▼ ${names(dr)}</span>`:'';
+      return `<td class="${gw===LAST?'latest':''}" style="background:rgba(43,107,63,${a.toFixed(3)})">${num}${al}${dl}</td>`;
+    }).join('');
+    return `<tr><th scope="row">${p.name}<span class="tm">${p.team}</span><span class="cb">${p.cur}</span>${pkt}</th>${tds}</tr>`;
+  }).join('');
+}
+
+// ---- By manager (transfers in) ----
 async function renderMatrix(){
   let d;
   try{ const r=await fetch('tools/hof_matrix.json',{cache:'no-store'}); if(!r.ok) throw 0; d=await r.json(); }
-  catch(e){ document.getElementById('tm-body').innerHTML='<tr><td class="muted" style="padding:10px">Matrix not published yet — run <b>tools/hof_matrix.py</b> and commit tools/hof_matrix.json.</td></tr>'; document.getElementById('tm-strip').innerHTML=''; return; }
+  catch(e){ document.getElementById('tm-body').innerHTML='<tr><td class="muted" style="padding:10px">Matrix not published yet — run <b>tools/hof_matrix.py</b>.</td></tr>'; document.getElementById('tm-strip').innerHTML=''; return; }
   const LAST=d.gws[d.gws.length-1];
-  document.getElementById('hd-gw').textContent='GW2–GW'+LAST+' · '+d.n+' managers';
   document.getElementById('tm-gen').textContent='· generated '+d.generated;
-  document.getElementById('asof').textContent='GW'+d.gw;
   const CC={}; for(const g in d.clusters){CC[g]={};for(const x of d.clusters[g])CC[g][x[0]]=x[2];}
   const cnt=(gw,w)=>{const g=String(gw);return (CC[g]&&CC[g][w])||1;};
   document.getElementById('tm-strip').innerHTML=d.gws.map(gw=>{
@@ -124,9 +185,19 @@ async function renderMatrix(){
     }).join('');
     return `<tr><th scope="row">${m.name}${m.mark?' '+m.mark:''}<span class="tot">${m.tot}</span></th>${tds}</tr>`;
   }).join('');
-  tmScroll(1); // open at the latest gameweek so the current column is visible
+  tmScroll(1);
 }
-renderMatrix();
+
+let mgrDone=false;
+function setView(v){
+  document.querySelectorAll('#tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  document.getElementById('view-own').hidden=(v!=='own');
+  document.getElementById('view-mgr').hidden=(v!=='mgr');
+  document.getElementById('hd').textContent=v==='own'?'17 HoF · Ownership':'17 HoF · Transfers by manager';
+  if(v==='mgr'&&!mgrDone){mgrDone=true;renderMatrix();}
+}
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setView(b.dataset.v);});
+renderOwnership();
 </script>
 </body>
 </html>
