@@ -165,6 +165,17 @@ table.t tr.grp td{background:var(--surface-2); text-align:left; font-family:"Osw
 .backlink{margin-left:auto; display:inline-flex; align-items:center; gap:4px; cursor:pointer; color:var(--ink-2); background:none; border:none; font:inherit; font-weight:600; font-size:12px; text-transform:none; letter-spacing:0}
 .backlink:hover{color:var(--accent)}
 .hint{font-size:11px; color:var(--ink-3); padding:7px 14px 0; font-style:italic}
+/* Form table (last 5) */
+.fmrow{display:inline-flex; gap:3px; justify-content:center}
+.fmp{display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:4px; font:800 10px/1 "Barlow",system-ui,sans-serif; color:#fff; flex:none}
+.fmW{background:var(--accent)} .fmD{background:#b2832a} .fmL{background:var(--live)}
+.fmnone{background:transparent; color:var(--ink-3); border:1px dashed var(--line)}
+.fmp.fmlive{box-shadow:0 0 0 1.5px var(--surface),0 0 0 3px currentColor}
+.fmd{font:800 11px/1 "Barlow",system-ui,sans-serif; font-variant-numeric:tabular-nums}
+.fmd.up{color:var(--accent)} .fmd.dn{color:var(--live)} .fmd.lv{color:var(--ink-3)}
+.fmlegend{display:flex; flex-wrap:wrap; gap:14px; padding:10px 14px 2px; font-size:10.5px; color:var(--ink-3)}
+.fmlegend span{display:inline-flex; align-items:center; gap:5px}
+.fmlegend .fmp{width:15px; height:15px}
 .phead{width:28px; height:28px; border-radius:50%; object-fit:cover; background:var(--surface-2)}
 .pl-wrap{padding:14px}
 .pl-bio{display:grid; grid-template-columns:1fr 1fr; gap:0 22px; margin-bottom:16px}
@@ -328,7 +339,7 @@ const CUPS = new Set(["eng.fa","usa.open","fifa.friendly"]); // no league table/
 const $ = s => document.querySelector(s);
 const sectionsEl=$("#sections"), sidebarEl=$("#sidebar"), metaEl=$("#meta"), subbarEl=$("#subbar"), toolbarEl=$("#toolbar");
 let state={ date:new Date(), filter:"all", active:null, view:"scores", pinned:[], collapsed:new Set() };
-let cache={}, standCache={}, scorerCache={}, teamRefCache={};
+let cache={}, standCache={}, scorerCache={}, teamRefCache={}, formCache={};
 let loading=false, refreshTimer=null;
 
 try{ const p=JSON.parse(localStorage.getItem("md.pinned")||"[]"); if(Array.isArray(p)) state.pinned=p.filter(c=>LMAP[c]); }catch(e){}
@@ -403,7 +414,7 @@ function renderSubbar(){
   if(state.active===null){ subbarEl.hidden=true; toolbarEl.classList.remove("lite"); return; }
   const l=LMAP[state.active];
   const isCup=CUPS.has(state.active);
-  const tabs=[["scores","Scores"],["standings","Table"],["scorers","Scorers"],["players","Players"]].filter(t=>t[0]==="scores"||!isCup);
+  const tabs=[["scores","Scores"],["standings","Table"],["form","Form"],["scorers","Scorers"],["players","Players"]].filter(t=>t[0]==="scores"||!isCup);
   const actView=(state.view==="squad"||state.view==="player")?"standings":state.view;
   subbarEl.hidden=false;
   subbarEl.innerHTML=`<span class="sb-league"><span class="flag">${l.flag}</span> ${esc(l.name)}</span>
@@ -477,6 +488,78 @@ async function loadStandings(){
     if(!r.ok)throw 0; const d=await r.json(); standCache[code]=d;
     if(state.active===code&&state.view==="standings") renderStandings(d);
   }catch(e){ sectionsEl.innerHTML=`<div class="note"><div class="big">Couldn't load table</div>Not available for this competition right now.</div>`; metaEl.textContent=""; }
+}
+
+/* ---------- FORM (last 5) ---------- */
+function fmScore(c){ if(!c)return null; let s=c.score; if(s&&typeof s==="object") s=(s.value!=null?s.value:s.displayValue); const v=parseInt(s,10); return isNaN(v)?null:v; }
+function last5FromSchedule(d,tid){
+  const out=[];
+  (d.events||[]).forEach(ev=>{
+    const comp=ev.competitions&&ev.competitions[0]; if(!comp)return;
+    const stt=comp.status&&comp.status.type; if(!stt)return;
+    const st=stt.state; if(!(stt.completed||st==="in"))return;      // finished or in-progress only
+    const cs=comp.competitors; if(!cs||cs.length!==2)return;
+    const me=cs.find(c=>String(c.team.id)===String(tid)); if(!me)return;
+    const opp=cs.find(c=>c!==me); if(!opp)return;
+    const gf=fmScore(me), ga=fmScore(opp); if(gf==null||ga==null)return;
+    out.push({date:ev.date, gf, ga, opp:(opp.team.abbreviation||opp.team.shortDisplayName||""), home:me.homeAway==="home", live:st==="in"});
+  });
+  out.sort((a,b)=>new Date(a.date)-new Date(b.date));
+  return out.slice(-5);                                            // oldest -> newest
+}
+async function loadForm(){
+  const code=state.active;
+  if(formCache[code]){ renderForm(formCache[code]); return; }
+  sectionsEl.innerHTML=`<div class="skeleton" style="height:320px"></div>`; metaEl.innerHTML=`<span class="spin"></span> Building form…`;
+  try{
+    let sd=standCache[code];
+    if(!sd){ const r=await fetch(`https://site.api.espn.com/apis/v2/sports/soccer/${code}/standings`,{cache:"no-store"}); if(!r.ok)throw 0; sd=await r.json(); standCache[code]=sd; }
+    const groups=sd.children&&sd.children.length?sd.children:(sd.standings?[{standings:sd.standings}]:[]);
+    const ents=[]; groups.forEach(g=>((g.standings&&g.standings.entries)||[]).forEach(e=>ents.push(e)));
+    if(!ents.length){ sectionsEl.innerHTML=`<div class="note"><div class="big">No form</div>${esc((LMAP[code]||{}).name||code)} doesn't have a league table (it may be a cup).</div>`; metaEl.textContent=""; return; }
+    const metaTeams=ents.map(e=>{ const m=statMap(e); return {id:e.team.id, team:e.team, name:e.team.shortDisplayName||e.team.displayName||"", rank:parseInt(m.rank||"999",10)}; });
+    const results=await Promise.allSettled(metaTeams.map(t=>fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/teams/${t.id}/schedule`,{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject(0))));
+    const rows=[];
+    results.forEach((res,i)=>{
+      const t=metaTeams[i]; if(res.status!=="fulfilled")return;
+      const ms=last5FromSchedule(res.value,t.id);
+      let W=0,D=0,L=0,GF=0,GA=0,Pts=0,live=false;
+      ms.forEach(m=>{ GF+=m.gf; GA+=m.ga; if(m.gf>m.ga){W++;Pts+=3;} else if(m.gf<m.ga){L++;} else {D++;Pts++;} if(m.live)live=true; });
+      rows.push({id:t.id, team:t.team, name:t.name, rank:t.rank, seq:ms, n:ms.length, W,D,L,GF,GA,GD:GF-GA,Pts,live});
+    });
+    if(!rows.length){ sectionsEl.innerHTML=`<div class="note"><div class="big">Couldn't build form</div>No recent results for ${esc((LMAP[code]||{}).name||code)}.</div>`; metaEl.textContent=""; return; }
+    rows.sort((a,b)=>b.Pts-a.Pts||b.GD-a.GD||b.GF-a.GF||a.name.localeCompare(b.name));
+    const data={rows};
+    formCache[code]=data;
+    if(state.active===code&&state.view==="form") renderForm(data);
+  }catch(e){ sectionsEl.innerHTML=`<div class="note"><div class="big">Couldn't build form</div>Not available for this competition right now.</div>`; metaEl.textContent=""; }
+}
+function renderForm(data){
+  const l=LMAP[state.active], rows=data.rows;
+  const body=rows.map((r,i)=>{
+    const pos=i+1, delta=(r.rank||999)-pos;
+    const dchip=delta>0?`<span class="fmd up" title="Form rank ${pos} vs table ${r.rank} — climbing">▲${delta}</span>`
+              :delta<0?`<span class="fmd dn" title="Form rank ${pos} vs table ${r.rank} — slipping">▼${-delta}</span>`
+              :`<span class="fmd lv" title="Form rank matches table position">—</span>`;
+    const pills=r.seq.map(m=>{ const res=m.gf>m.ga?"W":m.gf<m.ga?"L":"D"; const tip=`${m.home?"H":"A"} ${esc(m.opp)} ${m.gf}-${m.ga}${m.live?" (live)":""}`; return `<span class="fmp fm${res}${m.live?" fmlive":""}" title="${tip}">${res}</span>`; }).join("");
+    const pad=Array.from({length:Math.max(0,5-r.n)}).map(()=>`<span class="fmp fmnone" title="no match">·</span>`).join("");
+    const liveTag=r.live?`<span class="mstatus live" style="margin-left:7px;font-size:9px;display:inline-flex;align-items:center;gap:3px"><span class="lv"></span>LIVE</span>`:"";
+    return `<tr class="clk" data-tid="${esc(r.id||"")}" data-tn="${esc(r.name)}" data-logo="${esc((r.team&&(r.team.logo||(r.team.logos&&r.team.logos[0]&&r.team.logos[0].href)))||"")}">
+      <td class="rk pos-rail">${pos}</td>
+      <td class="tL"><div class="teamcell">${crest(r.team)}<span class="tn2">${esc(r.name)}</span>${liveTag}</div></td>
+      <td><span class="fmrow">${pills}${pad}</span></td>
+      <td>${dchip}</td>
+      <td class="opt">${r.W}</td><td class="opt">${r.D}</td><td class="opt">${r.L}</td>
+      <td>${r.GD>0?"+":""}${r.GD}</td>
+      <td class="pts">${r.Pts}</td></tr>`;
+  }).join("");
+  const anyLive=rows.some(r=>r.live);
+  sectionsEl.innerHTML=`<div class="hint" style="padding-bottom:8px">Last 5 results · oldest → newest · tap a team for its squad →</div>
+    <div class="panel"><div class="tbl-scroll"><table class="t"><thead><tr><th class="rk">#</th><th class="tL">Team</th><th>Last 5</th><th title="Form rank vs league position">±Tbl</th><th class="opt">W</th><th class="opt">D</th><th class="opt">L</th><th>GD</th><th>Pts</th></tr></thead><tbody>${body}</tbody></table></div></div>
+    <div class="fmlegend"><span><span class="fmp fmW">W</span>win</span><span><span class="fmp fmD">D</span>draw</span><span><span class="fmp fmL">L</span>loss</span><span><span class="fmd up">▲</span>climbing vs table</span><span><span class="fmd dn">▼</span>slipping</span><span>▲/▼ = form rank − league position</span></div>`;
+  metaEl.innerHTML=`${esc(l.name)} form · last 5${anyLive?` · <span style="color:var(--live);font-weight:600">● live</span> auto-updating`:""} · updated ${new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}`;
+  clearTimeout(refreshTimer);
+  if(anyLive&&state.view==="form") refreshTimer=setTimeout(()=>{ delete formCache[state.active]; loadForm(); },60000);
 }
 
 /* ---------- SCORERS ---------- */
@@ -751,6 +834,7 @@ function renderPlayers(base,hasLive){
 function renderView(){
   renderSidebar(); renderSubbar();
   if(state.view==="standings"){ loadStandings(); }
+  else if(state.view==="form"){ loadForm(); }
   else if(state.view==="scorers"){ loadScorers(); }
   else if(state.view==="players"){ loadPlayers(state.active); }
   else if(state.view==="squad"){ if(state.squad){const key=state.squad.league+":"+state.squad.id; if(squadCache[key])renderSquad(squadCache[key]); else loadSquad(state.squad.league,state.squad.id,state.squad.name,state.squad.crest);} else {state.view="standings";loadStandings();} }
@@ -780,7 +864,7 @@ $("#next").onclick=()=>go(1);
 $("#todayBtn").onclick=()=>{state.date=new Date();setDateLabel();loadScores(false);};
 $("#dateInput").onchange=e=>{const v=e.target.value;if(!v)return;const[y,m,d]=v.split("-").map(Number);state.date=new Date(y,m-1,d);setDateLabel();loadScores(false);};
 $("#datePick").onclick=e=>{if(e.target.id!=="dateInput"){const di=$("#dateInput");if(di.showPicker){try{di.showPicker();}catch(_){di.focus();}}else di.focus();}};
-$("#refreshBtn").onclick=()=>{ if(state.view==="standings"){delete standCache[state.active];loadStandings();} else if(state.view==="scorers"){delete scorerCache[state.active];loadScorers();} else if(state.view==="squad"&&state.squad){const k=state.squad.league+":"+state.squad.id;delete squadCache[k];loadSquad(state.squad.league,state.squad.id,state.squad.name,state.squad.crest);} else if(state.view==="player"&&state.player){const k=state.player.league+":"+state.player.id;delete playerCache[k];loadPlayer(state.player.league,state.player.id,state.player.name);} else if(state.view==="lineups"&&state.lineup){const k=state.lineup.league+":"+state.lineup.eid;delete lineupCache[k];loadLineups(state.lineup.league,state.lineup.eid,state.lineup.home,state.lineup.away);} else if(state.view==="players"){delete playerBaseCache[state.active];delete playersGoalsCache[state.active];loadPlayers(state.active);} else loadScores(false); };
+$("#refreshBtn").onclick=()=>{ if(state.view==="standings"){delete standCache[state.active];loadStandings();} else if(state.view==="form"){delete formCache[state.active];loadForm();} else if(state.view==="scorers"){delete scorerCache[state.active];loadScorers();} else if(state.view==="squad"&&state.squad){const k=state.squad.league+":"+state.squad.id;delete squadCache[k];loadSquad(state.squad.league,state.squad.id,state.squad.name,state.squad.crest);} else if(state.view==="player"&&state.player){const k=state.player.league+":"+state.player.id;delete playerCache[k];loadPlayer(state.player.league,state.player.id,state.player.name);} else if(state.view==="lineups"&&state.lineup){const k=state.lineup.league+":"+state.lineup.eid;delete lineupCache[k];loadLineups(state.lineup.league,state.lineup.eid,state.lineup.home,state.lineup.away);} else if(state.view==="players"){delete playerBaseCache[state.active];delete playersGoalsCache[state.active];loadPlayers(state.active);} else loadScores(false); };
 $("#filters").onclick=e=>{const b=e.target.closest(".ftab");if(!b)return;document.querySelectorAll(".ftab").forEach(x=>x.classList.toggle("active",x===b));state.filter=b.dataset.f;try{localStorage.setItem("md.filter",state.filter);}catch(_){}renderScores();};
 sidebarEl.onclick=e=>{
   const pin=e.target.closest(".pin");
