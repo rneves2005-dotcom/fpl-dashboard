@@ -99,6 +99,26 @@ tr.you:hover td{background:#F0D9C3}
 .pb-list{font-size:11.5px;line-height:1.8}.pb-list .nm{font-weight:600}
 .pb-list .hof{color:var(--hof)}.pb-list .s10{color:var(--s10)}
 @media(max-width:720px){.pb-cards{grid-template-columns:1fr}.pb-rules{grid-template-columns:1fr}}
+/* transfer matrix */
+.tm-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.tm-sc{flex:0 0 auto;min-width:98px;background:var(--bg-card);border:1px solid var(--line);border-radius:3px;padding:7px 9px}
+.tm-sc .g{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin-bottom:4px}
+.tm-sc .p{font-size:11px;font-weight:500;border-left:3px solid var(--tc,var(--line-strong));padding-left:6px;margin:3px 0}
+.tm-sc .p b{color:var(--warn);font-weight:700}
+.tm-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:3px;margin-top:8px}
+table.tm{border-collapse:separate;border-spacing:0;width:100%;font-size:11px}
+table.tm thead th{position:sticky;top:0;background:var(--bg-inset);z-index:3;font-weight:600;color:var(--ink-muted);font-size:10px;letter-spacing:.04em;padding:7px;text-align:left;border-bottom:1px solid var(--line-strong);white-space:nowrap}
+table.tm thead th:first-child{left:0;z-index:4;min-width:138px}
+table.tm tbody th{position:sticky;left:0;background:var(--bg-card);z-index:2;text-align:left;font-weight:600;font-size:12px;padding:6px 9px;border-bottom:1px solid var(--line);border-right:1px solid var(--line-strong);white-space:nowrap;min-width:138px}
+table.tm tbody th .tot{float:right;color:var(--ink-faint);font-weight:500;font-size:10px;background:var(--bg-inset);border:1px solid var(--line);border-radius:10px;padding:0 6px;margin-left:5px}
+table.tm td{padding:5px;border-bottom:1px solid var(--line);vertical-align:top;min-width:86px}
+.tm-chip{display:inline-flex;align-items:baseline;gap:3px;background:var(--bg-inset);border:1px solid var(--line);border-left:3px solid var(--tc,var(--line-strong));border-radius:2px;padding:1px 5px;margin:2px 2px 0 0;font-weight:500;font-size:10.5px;cursor:pointer;line-height:1.3}
+.tm-chip i{font-style:normal;color:var(--ink-faint);font-size:8.5px;font-weight:700;letter-spacing:.02em}
+.tm-chip.cl{background:var(--warn-soft);border-color:var(--warn)}
+.tm-chip.cl b{color:var(--warn);font-weight:700;margin-left:1px}
+.tm-chip.on{outline:2px solid var(--accent);outline-offset:1px}
+.tm-wc{display:inline-block;font-size:8px;font-weight:700;letter-spacing:.04em;background:var(--accent);color:#fff;border-radius:2px;padding:1px 4px;margin:0 3px 2px 0;vertical-align:top}
+.tm-dash{color:var(--line-strong)}
 /* modal */
 .ov{position:fixed;inset:0;z-index:50;background:rgba(26,24,21,.5);display:flex;align-items:flex-start;justify-content:center;padding:28px 14px;overflow-y:auto}
 .ov[hidden]{display:none}
@@ -173,6 +193,15 @@ tr.you:hover td{background:#F0D9C3}
     <table id="pb-pos"><thead></thead><tbody></tbody></table>
     <p class="tgrp-h" style="margin-top:18px">This week's reads</p>
     <div class="cols2" id="pb-week"></div>
+  </div>
+
+  <div class="section" id="matrix">
+    <div class="section-head"><div class="section-title">Transfer Matrix</div><div class="section-kicker">17 HoF · players added week by week</div></div>
+    <div class="legend">Every player each of the 17 Hall-of-Fame managers transferred <b>in</b>, GW2–now. Free-Hit weeks removed (they revert); wildcards kept and tagged <span class="tm-wc" style="margin:0">WC</span>. <b style="color:var(--warn)">Gilded</b> chips = 3+ HoF bought the same name that week (consensus buy). Rows ordered most-disciplined first; <span class="muted">◯</span> = season total in. Tap a name to trace it across the grid. <span class="muted" id="tm-gen"></span></div>
+    <p class="tgrp-h">Consensus buy of each week</p>
+    <div class="tm-strip" id="tm-strip"><span class="muted">loading…</span></div>
+    <p class="tgrp-h" style="margin-top:14px">The matrix</p>
+    <div class="tm-scroll"><table class="tm" id="tm"><thead></thead><tbody id="tm-body"><tr><td class="l muted">loading…</td></tr></tbody></table></div>
   </div>
 
   <div class="section">
@@ -438,7 +467,39 @@ async function renderPlaybook(){
       <p class="tgrp-h">Your-league crowding <span class="muted" style="text-transform:none;letter-spacing:0">— rivals piled in, HoF cooler</span></p>
       <div class="pb-list">${crowd}</div></div>`;
 }
+// ---- Transfer Matrix panel (reads committed tools/hof_matrix.json; same-origin, no proxy) ----
+const TM_TC={ARS:'#EF0107',AVL:'#95BFE5',BHA:'#0057B8',BOU:'#DA291C',BRE:'#E30613',CHE:'#034694',COV:'#4B9CD3',CRY:'#1B458F',EVE:'#274488',FUL:'#6b7280',HUL:'#F5A623',IPS:'#3A64A3',LEE:'#E3B505',LIV:'#C8102E',MCI:'#6CABDD',MUN:'#DA291C',NEW:'#52525b',NFO:'#DD0000',SUN:'#EB172B',TOT:'#132257'};
+function tmHL(el){const p=el.getAttribute('data-pid'),on=el.classList.contains('on');
+  document.querySelectorAll('.tm-chip.on').forEach(c=>c.classList.remove('on'));
+  if(!on)document.querySelectorAll('.tm-chip').forEach(c=>{if(c.getAttribute('data-pid')===p)c.classList.add('on');});}
+async function renderMatrix(){
+  let d;
+  try{ const r=await fetch('tools/hof_matrix.json',{cache:'no-store'}); if(!r.ok) throw 0; d=await r.json(); }
+  catch(e){ const el=document.getElementById('tm-body'); if(el) el.innerHTML='<tr><td class="l muted">Matrix not published yet — run <b>tools/hof_matrix.py</b> and commit tools/hof_matrix.json.</td></tr>'; const s=document.getElementById('tm-strip'); if(s) s.innerHTML=''; return; }
+  const gen=document.getElementById('tm-gen'); if(gen) gen.textContent='· GW'+d.gw+' · generated '+d.generated;
+  const CC={}; for(const g in d.clusters){CC[g]={};for(const x of d.clusters[g])CC[g][x[0]]=x[2];}
+  const cnt=(gw,w)=>{const g=String(gw);return (CC[g]&&CC[g][w])||1;};
+  document.getElementById('tm-strip').innerHTML=d.gws.map(gw=>{
+    const top=(d.clusters[String(gw)]||[]).filter(x=>x[2]>=3).slice(0,3);
+    const items=top.length?top.map(x=>`<div class="p" style="--tc:${TM_TC[x[1]]||'#999'}">${x[0]} <b>×${x[2]}</b></div>`).join(''):'<div class="p muted">—</div>';
+    return `<div class="tm-sc"><div class="g">GW${gw}</div>${items}</div>`;
+  }).join('');
+  document.querySelector('#tm thead').innerHTML='<tr><th>Manager</th>'+d.gws.map(gw=>`<th>GW${gw}</th>`).join('')+'</tr>';
+  const chip=(w,tm,gw)=>{const c=cnt(gw,w),cls=c>=3?'tm-chip cl':'tm-chip';return `<span class="${cls}" data-pid="${w}" style="--tc:${TM_TC[tm]||'#999'}" onclick="tmHL(this)">${w}<i>${tm}</i>${c>=3?'<b>×'+c+'</b>':''}</span>`;};
+  document.querySelector('#tm tbody').innerHTML=d.managers.map(m=>{
+    const wc=new Set(m.wc);
+    const tds=d.gws.map(gw=>{
+      const cell=m.cells[String(gw)]||[];
+      let s=wc.has(gw)?'<span class="tm-wc">WC</span>':'';
+      s+=cell.map(x=>chip(x[0],x[1],gw)).join('');
+      if(!cell.length&&!wc.has(gw))s='<span class="tm-dash">·</span>';
+      return `<td>${s}</td>`;
+    }).join('');
+    return `<tr><th scope="row">${m.name}${m.mark?' '+m.mark:''}<span class="tot">${m.tot}</span></th>${tds}</tr>`;
+  }).join('');
+}
 renderPlaybook();
+renderMatrix();
 load();
 </script>
 </body>

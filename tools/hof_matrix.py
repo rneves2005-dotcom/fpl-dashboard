@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Build tools/hof_matrix.json — the 17 HoF managers' weekly transfers IN
+(players ADDED), gameweek by gameweek, for the Elite 27 Tracker page.
+
+Free-Hit weeks are excluded (those transfers revert the next week, so they are
+noise). Wildcard weeks are kept and flagged (permanent squad changes). Players
+3+ HoF managers brought in the same week are the consensus ('cluster') buys.
+
+Self-contained: pulls each manager's history + transfers from the FPL API using
+hof_manager_ids.json. Mirrors tools/elite_playbook.py so the deadline task can
+run both and commit the JSON for GitHub Pages to serve."""
+import json, os, urllib.request, time, datetime
+
+UA={'User-Agent':'Mozilla/5.0'}
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+def get(u):
+    for _ in range(5):
+        try: return json.load(urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=30))
+        except Exception: time.sleep(1.5)
+    raise RuntimeError('fetch failed: '+u)
+
+ids=json.load(open(os.path.join(ROOT,'hof_manager_ids.json')))
+HOF=ids['verified']                       # 17 HoF: name -> entry id
+MARK={'Tom Dollimore':'🧭','Ben Crellin':'⏰'}
+
+boot=get('https://fantasy.premierleague.com/api/bootstrap-static/')
+EL={e['id']:(e['web_name'],e['team']) for e in boot['elements']}
+TEAM={t['id']:t['short_name'] for t in boot['teams']}
+fin=[e['id'] for e in boot['events'] if e['finished']]
+curl=[e['id'] for e in boot['events'] if e['is_current']]
+CUR=max(curl or fin or [1])
+GWS=list(range(2,CUR+1))                  # GW1 = initial squad, no transfers
+
+managers=[]
+for name,mid in HOF.items():
+    hist=get(f'https://fantasy.premierleague.com/api/entry/{mid}/history/')
+    fh=sorted(c['event'] for c in hist.get('chips',[]) if c['name']=='freehit')
+    wc=sorted(c['event'] for c in hist.get('chips',[]) if c['name']=='wildcard')
+    trs=get(f'https://fantasy.premierleague.com/api/entry/{mid}/transfers/')
+    cells={}
+    for t in trs:
+        gw=t['event']
+        if gw in fh: continue             # drop Free-Hit week transfers (they revert)
+        w,tm=EL.get(t['element_in'],('?',0))
+        cells.setdefault(str(gw),[]).append([w,TEAM.get(tm,'?')])
+    tot=sum(len(v) for v in cells.values())
+    managers.append({'name':name,'short':name.split()[-1],'mark':MARK.get(name,''),
+                     'fh':fh,'wc':wc,'tot':tot,'cells':cells})
+    time.sleep(0.05)
+
+# weekly cluster counts (how many HoF brought in each player that GW)
+clusters={}
+for gw in GWS:
+    cnt={}
+    for m in managers:
+        for w,tm in m['cells'].get(str(gw),[]):
+            k=(w,tm); cnt[k]=cnt.get(k,0)+1
+    lst=sorted(([w,tm,c] for (w,tm),c in cnt.items()),key=lambda x:-x[2])
+    clusters[str(gw)]=[x for x in lst if x[2]>=2]   # keep 2+ (3+ = highlighted consensus)
+
+managers.sort(key=lambda m:(m['tot'],m['name']))     # most disciplined on top
+
+out={'generated':datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC'),
+     'gw':CUR,'n':len(managers),'gws':GWS,'managers':managers,'clusters':clusters}
+p=os.path.join(ROOT,'tools','hof_matrix.json')
+json.dump(out,open(p,'w'),ensure_ascii=False)
+print(f'wrote {p} · {len(managers)} HoF · GW2..{CUR}')
+big=[(gw,[x for x in clusters[str(gw)] if x[2]>=3]) for gw in GWS]
+for gw,top in big:
+    if top: print(f'  GW{gw}: '+', '.join(f'{w}({tm})x{c}' for w,tm,c in top))
