@@ -26,12 +26,22 @@ def get(u):
 ids=json.load(open(os.path.join(ROOT,'hof_manager_ids.json')))
 HOF=ids['verified']                       # 17 HoF
 SHORT={mid:name.split()[-1] for name,mid in HOF.items()}
+MINE_ENTRY=37889                          # Rui's classic entry (Rui Comeback Team)
+POS={1:'GK',2:'DEF',3:'MID',4:'FWD'}
 
 boot=get('https://fantasy.premierleague.com/api/bootstrap-static/')
-EL={e['id']:(e['web_name'],e['team']) for e in boot['elements']}
+EL={e['id']:(e['web_name'],e['team'],e['element_type']) for e in boot['elements']}
 TEAM={t['id']:t['short_name'] for t in boot['teams']}
 CUR=max([e['id'] for e in boot['events'] if e['is_current']] or [e['id'] for e in boot['events'] if e['finished']] or [1])
 GWS=list(range(1,CUR+1))
+
+# Rui's current squad (to mark which template players he already owns)
+mine=set(); mine_ok=False
+try:
+    mp=get(f'https://fantasy.premierleague.com/api/entry/{MINE_ENTRY}/event/{CUR}/picks/')
+    mine=set(x['element'] for x in mp['picks']); mine_ok=True
+except Exception:
+    pass
 
 # per-manager persistent squad timeline
 owns={mid:{} for mid in HOF.values()}
@@ -76,16 +86,17 @@ for e in allp:
     counts=[sum(1 for mid in owns if e in owns[mid][gw]) for gw in GWS]
     peak=max(counts); curc=counts[-1]
     if peak<PEAK_MIN: continue
-    w,tm=EL.get(e,('?',0))
+    w,tm,pt=EL.get(e,('?',0,0))
     A={str(gw):adds[(e,gw)] for gw in GWS if (e,gw) in adds}
     D={str(gw):drops[(e,gw)] for gw in GWS if (e,gw) in drops}
-    players.append({'name':w,'team':TEAM.get(tm,'?'),'cur':curc,'peak':peak,
-                    'counts':counts,'adds':A,'drops':D})
+    players.append({'name':w,'team':TEAM.get(tm,'?'),'pos':POS.get(pt,'?'),'mine':e in mine,
+                    'cur':curc,'peak':peak,'counts':counts,'adds':A,'drops':D})
 # most-owned now at top; tiebreak peak, then name
 players.sort(key=lambda p:(-p['cur'],-p['peak'],p['name']))
 
 out={'generated':datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC'),
-     'gw':CUR,'n':len(HOF),'gws':GWS,'peak_min':PEAK_MIN,'players':players}
+     'gw':CUR,'n':len(HOF),'gws':GWS,'peak_min':PEAK_MIN,
+     'mine_entry':MINE_ENTRY,'mine_ok':mine_ok,'players':players}
 json.dump(out,open(os.path.join(ROOT,'tools','hof_ownership.json'),'w'),ensure_ascii=False)
 print(f"wrote tools/hof_ownership.json · {len(players)} players (peak>={PEAK_MIN}) · GW1..{CUR}")
 # threshold preview for choosing PEAK_MIN
