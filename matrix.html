@@ -83,6 +83,12 @@ table.ow tbody th .pu.dn{color:var(--bad)}
 .tm-sc .p .wc{font-style:normal;font-size:8.5px;font-weight:700;letter-spacing:.02em;color:var(--accent);margin-left:3px;vertical-align:1px}
 .tm-sc .p .wconly{font-size:8.5px;font-weight:700;letter-spacing:.04em;color:var(--accent)}
 .tm-sc .p.allwc{opacity:.6}
+/* chips-in-play strip */
+.tm-sc.distort{border-color:var(--accent);background:linear-gradient(0deg,var(--warn-soft),var(--bg-card))}
+.tm-sc .p.chip-FH{border-left-color:var(--accent);color:var(--accent);font-weight:700}
+.tm-sc .p.chip-WC{border-left-color:var(--hof);color:var(--hof);font-weight:700}
+.tm-sc .p.chip-BB,.tm-sc .p.chip-TC,.tm-sc .p.chip-AM{border-left-color:var(--warn);color:var(--warn);font-weight:600}
+.tm-sc .p.chip-clean{border-left-color:var(--good);color:var(--good)}
 .tm-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:3px;margin-top:8px}
 table.tm{border-collapse:separate;border-spacing:0;width:100%;font-size:11px}
 table.tm thead th{position:sticky;top:0;background:var(--bg-inset);z-index:3;font-weight:600;color:var(--ink-muted);font-size:10px;letter-spacing:.04em;padding:8px;text-align:left;border-bottom:1px solid var(--line-strong);white-space:nowrap}
@@ -140,7 +146,9 @@ table.tm td.latest{background:var(--you-soft)}
   <!-- BY-MANAGER VIEW -->
   <div id="view-mgr" hidden>
     <div class="legend">Rows = the 17 managers (most-disciplined first; <span class="muted">◯</span> = season total in). Each cell shows the players that manager transferred <b>in</b> that week. <b style="color:var(--warn)">Gilded</b> = 3+ HoF added the same name that week. Wildcards tagged <span class="tm-wc" style="margin:0">WC</span>; Free-Hit weeks excluded. Tap a name to trace it. <span class="muted" id="tm-gen"></span></div>
-    <p class="tgrp-h">Consensus buy of each week <span class="seg-l" style="letter-spacing:.04em">· <b style="color:var(--warn)">×N</b> = conviction adds (hit/FT spent) · <span style="color:var(--accent)">+N WC</span> = brought in on a wildcard rebuild (weaker signal)</span></p>
+    <p class="tgrp-h">Chips in play each week <span class="seg-l" style="letter-spacing:.04em">· many <b style="color:var(--accent)">Free Hits</b> = that week's actual picks are temporary (revert next GW) — read the <b>ownership</b> row, not raw picks</span></p>
+    <div class="tm-strip" id="tm-chips"><span class="muted">loading…</span></div>
+    <p class="tgrp-h" style="margin-top:14px">Consensus buy of each week <span class="seg-l" style="letter-spacing:.04em">· <b style="color:var(--warn)">×N</b> = conviction adds (hit/FT spent) · <span style="color:var(--accent)">+N WC</span> = brought in on a wildcard rebuild (weaker signal)</span></p>
     <div class="tm-strip" id="tm-strip"><span class="muted">loading…</span></div>
     <p class="tgrp-h" style="margin-top:14px">The matrix
       <button class="jb" onclick="tmScroll(0)">⇤ GW2</button><button class="jb" onclick="tmScroll(1)">latest ⇥</button>
@@ -209,6 +217,20 @@ async function renderMatrix(){
   catch(e){ document.getElementById('tm-body').innerHTML='<tr><td class="muted" style="padding:10px">Matrix not published yet — run <b>tools/hof_matrix.py</b>.</td></tr>'; document.getElementById('tm-strip').innerHTML=''; return; }
   const LAST=d.gws[d.gws.length-1];
   document.getElementById('tm-gen').textContent='· generated '+d.generated;
+  // chips-in-play strip
+  const chStrip=document.getElementById('tm-chips');
+  if(chStrip){
+    const ORD=['FH','WC','BB','TC','AM'];
+    chStrip.innerHTML=d.gws.map(gw=>{
+      const ch=(d.chips||{})[String(gw)]||{};
+      const used=ORD.reduce((s,k)=>s+(ch[k]||0),0);
+      const pills=ORD.filter(k=>ch[k]).map(k=>`<div class="p chip-${k}">${ch[k]} ${k}</div>`).join('');
+      const clean=ch.clean!=null?`<div class="p chip-clean">${ch.clean} ✓ clean</div>`:'';
+      const body=(pills||clean)?pills+clean:'<div class="p muted">—</div>';
+      return `<div class="tm-sc${gw===LAST?' now':''}${used>=4?' distort':''}"><div class="g">GW${gw}${gw===LAST?' · now':''}</div>${body}</div>`;
+    }).join('');
+    const sc=document.getElementById('tm-chips'); if(sc)sc.scrollLeft=sc.scrollWidth;
+  }
   const CC={}; for(const g in d.clusters){CC[g]={};for(const x of d.clusters[g])CC[g][x[0]]=x;}
   const arrOf=(gw,w)=>{const g=String(gw);return (CC[g]&&CC[g][w])||null;};
   const cnt=(gw,w)=>{const a=arrOf(gw,w);return a?a[2]:1;};               // total HoF this GW

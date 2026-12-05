@@ -22,6 +22,8 @@ def get(u):
 ids=json.load(open(os.path.join(ROOT,'hof_manager_ids.json')))
 HOF=ids['verified']                       # 17 HoF: name -> entry id
 MARK={'Tom Dollimore':'🧭','Ben Crellin':'⏰'}
+CHIPLABEL={'wildcard':'WC','freehit':'FH','bboost':'BB','3xc':'TC','manager':'AM'}
+chipcnt={}                                # gw -> {label: count} across the 17
 
 boot=get('https://fantasy.premierleague.com/api/bootstrap-static/')
 EL={e['id']:(e['web_name'],e['team']) for e in boot['elements']}
@@ -36,6 +38,10 @@ for name,mid in HOF.items():
     hist=get(f'https://fantasy.premierleague.com/api/entry/{mid}/history/')
     fh=sorted(c['event'] for c in hist.get('chips',[]) if c['name']=='freehit')
     wc=sorted(c['event'] for c in hist.get('chips',[]) if c['name']=='wildcard')
+    for c in hist.get('chips',[]):        # tally every chip by GW (for the chips strip)
+        lbl=CHIPLABEL.get(c['name'],c['name'].upper())
+        chipcnt.setdefault(c['event'],{})
+        chipcnt[c['event']][lbl]=chipcnt[c['event']].get(lbl,0)+1
     trs=get(f'https://fantasy.premierleague.com/api/entry/{mid}/transfers/')
     cells={}
     for t in trs:
@@ -69,11 +75,22 @@ for gw in GWS:
 
 managers.sort(key=lambda m:(m['tot'],m['name']))     # most disciplined on top
 
+# chips in play each week: {gw:{FH,WC,BB,TC,clean}} across the N managers.
+# A high Free-Hit count means that week's ACTUAL picks are temporary (revert next
+# week) -> read the ownership row, not raw picks, on those weeks.
+N=len(managers)
+CHIPS={}
+for gw in range(1,CUR+1):
+    cc=dict(chipcnt.get(gw,{}))
+    cc['clean']=N-sum(cc.values())
+    CHIPS[str(gw)]=cc
+
 out={'generated':datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC'),
-     'gw':CUR,'n':len(managers),'gws':GWS,'managers':managers,'clusters':clusters}
+     'gw':CUR,'n':len(managers),'gws':GWS,'managers':managers,'clusters':clusters,'chips':CHIPS}
 p=os.path.join(ROOT,'tools','hof_matrix.json')
 json.dump(out,open(p,'w'),ensure_ascii=False)
 print(f'wrote {p} · {len(managers)} HoF · GW2..{CUR}')
+cw=CHIPS[str(CUR)]; print(f'  GW{CUR} chips: '+' · '.join(f'{v} {k}' for k,v in cw.items() if v))
 big=[(gw,[x for x in clusters[str(gw)] if x[2]>=3]) for gw in GWS]
 for gw,top in big:
     if top: print(f'  GW{gw}: '+', '.join(f'{w}({tm}) x{c} [{cv} conv+{wc} wc]' for w,tm,c,cv,wc in top))
