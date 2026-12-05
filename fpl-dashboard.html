@@ -1379,6 +1379,9 @@ tbody tr.row-you:hover { background: var(--warn-soft); }
       #tab-roi .roi-seg{display:inline-flex;background:var(--bg-inset);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
       #tab-roi .roi-seg button{border:0;background:none;cursor:pointer;font:600 12px/1 inherit;color:var(--ink-muted);padding:6px 11px;border-radius:6px}
       #tab-roi .roi-seg button.on{background:var(--accent);color:#fff}
+      #tab-roi .roi-seg button.fa-slice.on{background:var(--good);color:#fff}
+      #tab-roi .roi-seg.fa-seg{border-color:var(--good)}
+      #tab-roi .roi-slabel{font:700 10px/1 inherit;letter-spacing:.04em;color:var(--ink-faint);text-transform:uppercase;align-self:center;margin-right:-4px}
       #tab-roi .roi-w{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--ink-muted);background:var(--bg-card);border:1px solid var(--line);border-radius:9px;padding:6px 12px}
       #tab-roi .roi-w input[type=range]{width:120px;accent-color:var(--good)}
       #tab-roi .roi-w b{color:var(--good);font-variant-numeric:tabular-nums;min-width:2.6em;text-align:right;font-size:13px}
@@ -1417,7 +1420,10 @@ tbody tr.row-you:hover { background: var(--warn-soft); }
         <div class="roi-seg">
           <button id="roi-mine-btn" onclick="toggleRoiScope('classic',this)">My squad</button>
           <button id="roi-draft-btn" onclick="toggleRoiScope('draft',this)">My Draft</button>
-          <button id="roi-avail-btn" onclick="toggleRoiScope('avail',this)">Draft FA</button>
+        </div>
+        <div class="roi-seg fa-seg">
+          <span class="roi-slabel">Draft</span>
+          <button id="roi-avail-btn" class="fa-slice" onclick="toggleRoiScope('avail',this)">🟢 FA only</button>
         </div>
       </div>
       <div id="roi-table"><div class="loading">Loading ROI…</div></div>
