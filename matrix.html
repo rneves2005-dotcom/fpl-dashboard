@@ -80,6 +80,9 @@ table.ow tbody th .pu.dn{color:var(--bad)}
 .tm-sc .g{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin-bottom:4px}
 .tm-sc .p{font-size:11px;font-weight:500;border-left:3px solid var(--tc,var(--line-strong));padding-left:6px;margin:3px 0}
 .tm-sc .p b{color:var(--warn);font-weight:700}
+.tm-sc .p .wc{font-style:normal;font-size:8.5px;font-weight:700;letter-spacing:.02em;color:var(--accent);margin-left:3px;vertical-align:1px}
+.tm-sc .p .wconly{font-size:8.5px;font-weight:700;letter-spacing:.04em;color:var(--accent)}
+.tm-sc .p.allwc{opacity:.6}
 .tm-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:3px;margin-top:8px}
 table.tm{border-collapse:separate;border-spacing:0;width:100%;font-size:11px}
 table.tm thead th{position:sticky;top:0;background:var(--bg-inset);z-index:3;font-weight:600;color:var(--ink-muted);font-size:10px;letter-spacing:.04em;padding:8px;text-align:left;border-bottom:1px solid var(--line-strong);white-space:nowrap}
@@ -137,7 +140,7 @@ table.tm td.latest{background:var(--you-soft)}
   <!-- BY-MANAGER VIEW -->
   <div id="view-mgr" hidden>
     <div class="legend">Rows = the 17 managers (most-disciplined first; <span class="muted">◯</span> = season total in). Each cell shows the players that manager transferred <b>in</b> that week. <b style="color:var(--warn)">Gilded</b> = 3+ HoF added the same name that week. Wildcards tagged <span class="tm-wc" style="margin:0">WC</span>; Free-Hit weeks excluded. Tap a name to trace it. <span class="muted" id="tm-gen"></span></div>
-    <p class="tgrp-h">Consensus buy of each week</p>
+    <p class="tgrp-h">Consensus buy of each week <span class="seg-l" style="letter-spacing:.04em">· <b style="color:var(--warn)">×N</b> = conviction adds (hit/FT spent) · <span style="color:var(--accent)">+N WC</span> = brought in on a wildcard rebuild (weaker signal)</span></p>
     <div class="tm-strip" id="tm-strip"><span class="muted">loading…</span></div>
     <p class="tgrp-h" style="margin-top:14px">The matrix
       <button class="jb" onclick="tmScroll(0)">⇤ GW2</button><button class="jb" onclick="tmScroll(1)">latest ⇥</button>
@@ -206,15 +209,24 @@ async function renderMatrix(){
   catch(e){ document.getElementById('tm-body').innerHTML='<tr><td class="muted" style="padding:10px">Matrix not published yet — run <b>tools/hof_matrix.py</b>.</td></tr>'; document.getElementById('tm-strip').innerHTML=''; return; }
   const LAST=d.gws[d.gws.length-1];
   document.getElementById('tm-gen').textContent='· generated '+d.generated;
-  const CC={}; for(const g in d.clusters){CC[g]={};for(const x of d.clusters[g])CC[g][x[0]]=x[2];}
-  const cnt=(gw,w)=>{const g=String(gw);return (CC[g]&&CC[g][w])||1;};
+  const CC={}; for(const g in d.clusters){CC[g]={};for(const x of d.clusters[g])CC[g][x[0]]=x;}
+  const arrOf=(gw,w)=>{const g=String(gw);return (CC[g]&&CC[g][w])||null;};
+  const cnt=(gw,w)=>{const a=arrOf(gw,w);return a?a[2]:1;};               // total HoF this GW
+  const conv=(a)=>a[3]!=null?a[3]:a[2], wcN=(a)=>a[4]!=null?a[4]:0;        // split (old JSON safe)
   document.getElementById('tm-strip').innerHTML=d.gws.map(gw=>{
     const top=(d.clusters[String(gw)]||[]).filter(x=>x[2]>=3).slice(0,3);
-    const items=top.length?top.map(x=>`<div class="p" style="--tc:${TM_TC[x[1]]||'#999'}">${x[0]} <b>×${x[2]}</b></div>`).join(''):'<div class="p muted">—</div>';
+    const items=top.length?top.map(x=>{
+      const cv=conv(x), wc=wcN(x);
+      const head=cv>0?`<b>×${cv}</b>`:`<span class="wconly">WC-only</span>`;
+      const wtag=wc>0?`<i class="wc">+${wc} WC</i>`:'';
+      return `<div class="p${cv===0?' allwc':''}" style="--tc:${TM_TC[x[1]]||'#999'}" title="${x[2]} HoF added ${x[0]} — ${cv} conviction, ${wc} on wildcard">${x[0]} ${head}${wtag}</div>`;
+    }).join(''):'<div class="p muted">—</div>';
     return `<div class="tm-sc${gw===LAST?' now':''}"><div class="g">GW${gw}${gw===LAST?' · now':''}</div>${items}</div>`;
   }).join('');
   document.querySelector('#tm thead').innerHTML='<tr><th>Manager</th>'+d.gws.map(gw=>`<th class="${gw===LAST?'latest':''}">GW${gw}${gw===LAST?' · now':''}</th>`).join('')+'</tr>';
-  const chip=(w,tm,gw)=>{const c=cnt(gw,w),cls=c>=3?'tm-chip cl':'tm-chip';return `<span class="${cls}" data-pid="${w}" style="--tc:${TM_TC[tm]||'#999'}" onclick="tmHL(this)">${w}<i>${tm}</i>${c>=3?'<b>×'+c+'</b>':''}</span>`;};
+  const chip=(w,tm,gw)=>{const a=arrOf(gw,w),c=a?a[2]:1,cls=c>=3?'tm-chip cl':'tm-chip';
+    const ttl=a&&c>=3?` title="${c} HoF added this GW — ${conv(a)} conviction${wcN(a)?`, ${wcN(a)} on wildcard`:''}"`:'';
+    return `<span class="${cls}" data-pid="${w}"${ttl} style="--tc:${TM_TC[tm]||'#999'}" onclick="tmHL(this)">${w}<i>${tm}</i>${c>=3?'<b>×'+c+'</b>':''}</span>`;};
   document.querySelector('#tm tbody').innerHTML=d.managers.map(m=>{
     const wc=new Set(m.wc);
     const tds=d.gws.map(gw=>{

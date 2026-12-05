@@ -48,15 +48,24 @@ for name,mid in HOF.items():
                      'fh':fh,'wc':wc,'tot':tot,'cells':cells})
     time.sleep(0.05)
 
-# weekly cluster counts (how many HoF brought in each player that GW)
+# weekly cluster counts, split conviction vs wildcard.
+# Free-Hit transfers are already dropped (they revert). A transfer made in a
+# manager's WILDCARD week is a structural rebuild pick (weaker signal); a
+# transfer in a non-chip week is a CONVICTION buy (they paid a hit / spent a FT).
+# Each cluster entry: [web_name, team, total, conviction, wildcard].
 clusters={}
 for gw in GWS:
-    cnt={}
+    cnt={}                                          # k -> [total, conviction, wildcard]
     for m in managers:
+        onwc = gw in m['wc']
         for w,tm in m['cells'].get(str(gw),[]):
-            k=(w,tm); cnt[k]=cnt.get(k,0)+1
-    lst=sorted(([w,tm,c] for (w,tm),c in cnt.items()),key=lambda x:-x[2])
-    clusters[str(gw)]=[x for x in lst if x[2]>=2]   # keep 2+ (3+ = highlighted consensus)
+            k=(w,tm); a=cnt.setdefault(k,[0,0,0])
+            a[0]+=1
+            if onwc: a[2]+=1
+            else:    a[1]+=1
+    lst=[[w,tm,c[0],c[1],c[2]] for (w,tm),c in cnt.items()]
+    lst.sort(key=lambda x:(-x[3],-x[2]))            # conviction first, then total
+    clusters[str(gw)]=[x for x in lst if x[2]>=2]   # keep 2+ total (3+ = highlighted consensus)
 
 managers.sort(key=lambda m:(m['tot'],m['name']))     # most disciplined on top
 
@@ -67,4 +76,4 @@ json.dump(out,open(p,'w'),ensure_ascii=False)
 print(f'wrote {p} · {len(managers)} HoF · GW2..{CUR}')
 big=[(gw,[x for x in clusters[str(gw)] if x[2]>=3]) for gw in GWS]
 for gw,top in big:
-    if top: print(f'  GW{gw}: '+', '.join(f'{w}({tm})x{c}' for w,tm,c in top))
+    if top: print(f'  GW{gw}: '+', '.join(f'{w}({tm}) x{c} [{cv} conv+{wc} wc]' for w,tm,c,cv,wc in top))
