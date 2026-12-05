@@ -1388,7 +1388,10 @@ tbody tr.row-you:hover { background: var(--warn-soft); }
       #tab-roi tr.mine td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
       #tab-roi tr.draftrow{background:var(--good-soft)}
       #tab-roi tr.draftrow td:first-child{box-shadow:inset 3px 0 0 var(--good)}
+      #tab-roi tr.availrow td:first-child{box-shadow:inset 3px 0 0 var(--good)}
       #tab-roi .roi-val{font-weight:800;color:var(--good)}
+      #tab-roi .fa-badge{display:inline-block;margin-left:5px;font-size:9px;font-weight:800;letter-spacing:.03em;color:var(--good);border:1px solid var(--good);border-radius:4px;padding:0 3px;vertical-align:middle;line-height:1.5}
+      #tab-roi .fa-badge.owned{color:var(--ink-faint);border-color:var(--line)}
     </style>
     <div class="section">
       <div class="section-head">
@@ -1396,7 +1399,7 @@ tbody tr.row-you:hover { background: var(--warn-soft); }
         <div class="section-kicker">Live · position-normalized involvement score</div>
       </div>
       <div class="roi-formula">
-        <b>ROI</b> = G + A − 0.25·YC + CS <span style="color:var(--ink-faint)">(GK/DEF)</span> + DefCon ×0.65 <span style="color:var(--ink-faint)">(per threshold game — DEF ≥10, MID/FWD ≥12 CBIT)</span> · <b>Value</b> = total points ÷ cost. Your squad in blue.
+        <b>ROI</b> = G + A − 0.25·YC + CS <span style="color:var(--ink-faint)">(GK/DEF)</span> + DefCon ×0.65 <span style="color:var(--ink-faint)">(per threshold game — DEF ≥10, MID/FWD ≥12 CBIT)</span> · <b>Value</b> = total points ÷ cost. Your squad in blue · <span class="fa-badge">FA</span> = free agent in your Draft league (filter with <b>Draft FA</b>).
       </div>
       <div class="roi-ctrl">
         <div class="roi-seg" id="roi-metseg">
@@ -1414,6 +1417,7 @@ tbody tr.row-you:hover { background: var(--warn-soft); }
         <div class="roi-seg">
           <button id="roi-mine-btn" onclick="toggleRoiScope('classic',this)">My squad</button>
           <button id="roi-draft-btn" onclick="toggleRoiScope('draft',this)">My Draft</button>
+          <button id="roi-avail-btn" onclick="toggleRoiScope('avail',this)">Draft FA</button>
         </div>
       </div>
       <div id="roi-table"><div class="loading">Loading ROI…</div></div>
@@ -3020,9 +3024,10 @@ function setRoiMetric(m, btn) { roiMetric = m; document.querySelectorAll('#roi-m
 function setRoiPos(p, btn) { roiPos = p; document.querySelectorAll('#roi-poseg button').forEach(b => b.classList.toggle('on', b === btn)); renderROI(); }
 function toggleRoiScope(which, btn) {
   roiScope = (roiScope === which) ? 'all' : which;
-  const mb = document.getElementById('roi-mine-btn'), db = document.getElementById('roi-draft-btn');
+  const mb = document.getElementById('roi-mine-btn'), db = document.getElementById('roi-draft-btn'), ab = document.getElementById('roi-avail-btn');
   if (mb) mb.classList.toggle('on', roiScope === 'classic');
   if (db) db.classList.toggle('on', roiScope === 'draft');
+  if (ab) ab.classList.toggle('on', roiScope === 'avail');
   renderROI();
 }
 
@@ -3054,22 +3059,30 @@ function renderROI() {
   const isForm = roiMetric === 'form';
   const games = STATE.defconGames;
   if (!games && !isVal && !isForm) { el.innerHTML = '<div class="loading">Computing DefCon…</div>'; return; }
-  if (roiScope === 'draft' && !STATE.draftIds) { el.innerHTML = '<div class="loading">Loading your draft roster…</div>'; return; }
+  // Draft ownership (my roster + free agents) powers the FA badge and the "Draft FA" filter.
+  // Lazy-load once so it shows on the Form table without visiting the Draft tab.
+  if (!STATE.draftOwnLoaded && !STATE.draftOwnLoading) loadDraftOwnership();
+  if ((roiScope === 'draft' || roiScope === 'avail') && !STATE.draftOwnLoaded) {
+    el.innerHTML = '<div class="loading">Loading draft ownership…</div>'; return;
+  }
   const g0 = games || {};
   const w = 0.65;
   const tm = STATE.teamMap, posName = { 1: 'GK', 2: 'DEF', 3: 'MID', 4: 'FWD' };
   const mineSet = new Set((STATE.picks && STATE.picks.picks) ? STATE.picks.picks.map(p => p.element) : []);
   const draftSet = new Set(STATE.draftIds || []);
+  const availSet = STATE.draftAvail || null;   // null until loaded; Set of free-agent (classic) ids
   let rows = STATE.bootstrap.elements.map(e => {
     const g = e.goals_scored || 0, a = e.assists || 0, yc = e.yellow_cards || 0, cs = e.clean_sheets || 0, t = e.element_type;
     const dg = g0[e.id] || 0, cscred = (t === 1 || t === 2) ? cs : 0;
     const roi = g + a - 0.25 * yc + cscred + w * dg;
     const cost = e.now_cost / 10, value = e.total_points / cost;
-    return { e, g, a, yc, cs: cscred, dg, t, roi, value, form: parseFloat(e.form) || 0, cost, pts: e.total_points, classic: mineSet.has(e.id), draft: draftSet.has(e.id) };
+    const avail = availSet ? availSet.has(e.id) : false;
+    return { e, g, a, yc, cs: cscred, dg, t, roi, value, form: parseFloat(e.form) || 0, cost, pts: e.total_points, classic: mineSet.has(e.id), draft: draftSet.has(e.id), avail, draftKnown: !!availSet };
   }).filter(r => {
-    const inScope = roiScope === 'classic' ? r.classic : roiScope === 'draft' ? r.draft : true;
+    const inScope = roiScope === 'classic' ? r.classic : roiScope === 'draft' ? r.draft : roiScope === 'avail' ? r.avail : true;
     if (!inScope) return false;
-    const passThresh = (roiScope !== 'all') || (isVal ? (r.pts > 0 && r.e.minutes >= 90) : isForm ? (r.e.minutes >= 90) : (r.roi > 0.001 || r.dg > 0));
+    // Full roster for my-squad/my-draft; metric threshold otherwise (incl. Draft FA, so only players who feature show).
+    const passThresh = (roiScope === 'classic' || roiScope === 'draft') || (isVal ? (r.pts > 0 && r.e.minutes >= 90) : isForm ? (r.e.minutes >= 90) : (r.roi > 0.001 || r.dg > 0));
     return passThresh && (roiPos === 'ALL' || posName[r.t] === roiPos);
   });
   rows.sort((x, y) => isForm ? (y.form - x.form || y.pts - x.pts) : isVal ? (y.value - x.value || y.pts - x.pts) : (y.roi - x.roi || (y.g + y.a) - (x.g + x.a) || x.e.minutes - y.e.minutes));
@@ -3083,8 +3096,10 @@ function renderROI() {
   const body = rows.map((r, i) => {
     const e = r.e, t = tm[e.team] || { short: '', code: 0 }, pn = posName[r.t] || '';
     const badge = `https://resources.premierleague.com/premierleague/badges/50/t${t.code}.png`;
+    // Green FA badge = free agent in the Draft league (owner null). Only in the open "All" view.
+    const faBadge = (roiScope === 'all' && r.draftKnown && r.avail) ? ' <span class="fa-badge">FA</span>' : '';
     const idCell = `<td class="c" style="width:26px;color:var(--ink-muted)">${i + 1}</td>
-      <td><span class="stand-team"><img class="stand-badge" src="${badge}" alt="" onerror="this.style.display='none'"><span class="pname">${e.web_name}</span> <span class="pmeta">${t.short}</span></span></td>
+      <td><span class="stand-team"><img class="stand-badge" src="${badge}" alt="" onerror="this.style.display='none'"><span class="pname">${e.web_name}</span>${faBadge} <span class="pmeta">${t.short}</span></span></td>
       <td class="c"><span class="pos pos-${pn.toLowerCase()}">${pn}</span></td>`;
     const metricCells = isForm
       ? `<td class="c"><span class="roi-val">${r.form.toFixed(1)}</span></td>
@@ -3103,7 +3118,7 @@ function renderROI() {
          <td class="c" style="color:var(--ink-muted)">${r.cs || '–'}</td>
          <td class="c" style="color:var(--blue)">${r.dg || '–'}</td>
          <td class="c" style="color:var(--ink-muted)">${e.minutes}'</td>`;
-    const rowClass = roiScope === 'draft' ? 'draftrow' : (r.classic ? 'mine' : '');
+    const rowClass = roiScope === 'draft' ? 'draftrow' : roiScope === 'avail' ? 'availrow' : (r.classic ? 'mine' : '');
     return `<tr class="${rowClass}">${idCell}${metricCells}</tr>`;
   }).join('');
   el.innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
@@ -3136,6 +3151,34 @@ async function draftFetch(path) {
 // draft vs classic bootstrap-static by permanent `code`.
 const DRAFT_ID_FIX = {554:557,555:566,556:565,557:560,558:561,559:555,560:556,561:563,562:554,563:562,565:559,566:567,567:558,571:572,572:571,574:575,575:577,576:574,577:576,579:580,580:579,593:594,594:595,595:593,598:599,599:598,601:602,602:603,603:604,604:601,605:606,606:607,607:608,608:605,613:614,614:613,617:618,618:617,625:626,626:625,627:629,628:627,629:628,632:639,634:643,635:644,636:647,637:649,638:635,639:636,640:650,641:632,642:637,643:638,644:642,646:640,647:641,649:634,650:646};
 function draftToClassic(id) { return DRAFT_ID_FIX[id] != null ? DRAFT_ID_FIX[id] : id; }
+
+// Derive my roster (owner==me) + free-agent set (owner==null) from a league element-status payload.
+function applyDraftStatus(status, me) {
+  const avail = new Set(), mine = [];
+  (status.element_status || []).forEach(s => {
+    const cid = draftToClassic(s.element);
+    if (!STATE.elMap[cid]) return;
+    if (s.owner == null) avail.add(cid);                       // unowned → free agent
+    else if (me && String(s.owner) === String(me.entry_id)) mine.push(cid);
+  });
+  STATE.draftAvail = avail; STATE.draftIds = mine;
+}
+
+// Load draft ownership once (my roster + free agents) so the FA badge shows on the ROI/Form
+// table without first opening the Draft tab. Silent on proxy failure (badges just stay off).
+async function loadDraftOwnership() {
+  if (STATE.draftOwnLoaded || STATE.draftOwnLoading) return;
+  STATE.draftOwnLoading = true;
+  try {
+    const d = await draftFetch('/league/' + DRAFT_LEAGUE_ID + '/details');
+    const me = (d.league_entries || []).find(e =>
+      ((e.player_first_name || '') + ' ' + (e.player_last_name || '')).trim().toLowerCase() === 'rui neves');
+    const status = await draftFetch('/league/' + DRAFT_LEAGUE_ID + '/element-status');
+    applyDraftStatus(status, me);
+    STATE.draftOwnLoaded = true;
+  } catch (e) { /* proxy down — leave FA badges off */ }
+  finally { STATE.draftOwnLoading = false; renderROI(); }
+}
 
 async function renderDraft() {
   const el = document.getElementById('draft-table');
@@ -3183,8 +3226,9 @@ async function renderDraftSquad(details) {
       ((e.player_first_name || '') + ' ' + (e.player_last_name || '')).trim().toLowerCase() === 'rui neves');
     if (!me) { el.innerHTML = '<div class="loading">Your draft team not found in this league</div>'; return; }
     const status = await draftFetch('/league/' + DRAFT_LEAGUE_ID + '/element-status');
-    const mineIds = (status.element_status || []).filter(s => String(s.owner) === String(me.entry_id)).map(s => draftToClassic(s.element)).filter(id => STATE.elMap[id]);
-    STATE.draftIds = mineIds; renderROI();
+    applyDraftStatus(status, me);
+    STATE.draftOwnLoaded = true;
+    const mineIds = STATE.draftIds; renderROI();
     if (!mineIds.length) { el.innerHTML = '<div class="loading">No roster found</div>'; return; }
     const liveMap = {};
     STATE.live.elements.forEach(e => liveMap[e.id] = e.stats.total_points || 0);
