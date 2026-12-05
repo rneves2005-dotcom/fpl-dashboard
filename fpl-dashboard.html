@@ -3077,7 +3077,8 @@ function renderROI() {
     const roi = g + a - 0.25 * yc + cscred + w * dg;
     const cost = e.now_cost / 10, value = e.total_points / cost;
     const avail = availSet ? availSet.has(e.id) : false;
-    return { e, g, a, yc, cs: cscred, dg, t, roi, value, form: parseFloat(e.form) || 0, cost, pts: e.total_points, classic: mineSet.has(e.id), draft: draftSet.has(e.id), avail, draftKnown: !!availSet };
+    const owner = (STATE.draftOwner && STATE.draftOwner[e.id]) || null;
+    return { e, g, a, yc, cs: cscred, dg, t, roi, value, form: parseFloat(e.form) || 0, cost, pts: e.total_points, classic: mineSet.has(e.id), draft: draftSet.has(e.id), avail, owner, draftKnown: !!availSet };
   }).filter(r => {
     const inScope = roiScope === 'classic' ? r.classic : roiScope === 'draft' ? r.draft : roiScope === 'avail' ? r.avail : true;
     if (!inScope) return false;
@@ -3098,8 +3099,11 @@ function renderROI() {
     const badge = `https://resources.premierleague.com/premierleague/badges/50/t${t.code}.png`;
     // Green FA badge = free agent in the Draft league (owner null). Only in the open "All" view.
     const faBadge = (roiScope === 'all' && r.draftKnown && r.avail) ? ' <span class="fa-badge">FA</span>' : '';
+    // Native hover tooltip: who owns this player in the Draft league (or free-agent).
+    const ownTip = r.draftKnown ? (r.avail ? 'Free agent · Draft league' : (r.owner ? 'Owned by ' + r.owner : '')) : '';
+    const titleAttr = ownTip ? ` title="${ownTip.replace(/"/g, '&quot;')}" style="cursor:help"` : '';
     const idCell = `<td class="c" style="width:26px;color:var(--ink-muted)">${i + 1}</td>
-      <td><span class="stand-team"><img class="stand-badge" src="${badge}" alt="" onerror="this.style.display='none'"><span class="pname">${e.web_name}</span>${faBadge} <span class="pmeta">${t.short}</span></span></td>
+      <td${titleAttr}><span class="stand-team"><img class="stand-badge" src="${badge}" alt="" onerror="this.style.display='none'"><span class="pname">${e.web_name}</span>${faBadge} <span class="pmeta">${t.short}</span></span></td>
       <td class="c"><span class="pos pos-${pn.toLowerCase()}">${pn}</span></td>`;
     const metricCells = isForm
       ? `<td class="c"><span class="roi-val">${r.form.toFixed(1)}</span></td>
@@ -3152,16 +3156,22 @@ async function draftFetch(path) {
 const DRAFT_ID_FIX = {554:557,555:566,556:565,557:560,558:561,559:555,560:556,561:563,562:554,563:562,565:559,566:567,567:558,571:572,572:571,574:575,575:577,576:574,577:576,579:580,580:579,593:594,594:595,595:593,598:599,599:598,601:602,602:603,603:604,604:601,605:606,606:607,607:608,608:605,613:614,614:613,617:618,618:617,625:626,626:625,627:629,628:627,629:628,632:639,634:643,635:644,636:647,637:649,638:635,639:636,640:650,641:632,642:637,643:638,644:642,646:640,647:641,649:634,650:646};
 function draftToClassic(id) { return DRAFT_ID_FIX[id] != null ? DRAFT_ID_FIX[id] : id; }
 
-// Derive my roster (owner==me) + free-agent set (owner==null) from a league element-status payload.
-function applyDraftStatus(status, me) {
-  const avail = new Set(), mine = [];
+// Derive my roster (owner==me), free-agent set (owner==null), and an owner→manager
+// label map from a league element-status payload (entries = details.league_entries).
+function applyDraftStatus(status, me, entries) {
+  const emap = {};
+  (entries || []).forEach(e => emap[e.entry_id] = e);   // element-status owner == entry_id (not league_entry id)
+  const avail = new Set(), mine = [], owner = {};
   (status.element_status || []).forEach(s => {
     const cid = draftToClassic(s.element);
     if (!STATE.elMap[cid]) return;
-    if (s.owner == null) avail.add(cid);                       // unowned → free agent
-    else if (me && String(s.owner) === String(me.entry_id)) mine.push(cid);
+    if (s.owner == null) { avail.add(cid); return; }           // unowned → free agent
+    const en = emap[s.owner];
+    const mgr = en ? ((en.player_first_name || '') + ' ' + (en.player_last_name || '')).trim() : '';
+    owner[cid] = en ? ((en.entry_name || mgr || ('#' + s.owner)) + (mgr ? ' · ' + mgr : '')) : ('#' + s.owner);
+    if (me && String(s.owner) === String(me.entry_id)) mine.push(cid);
   });
-  STATE.draftAvail = avail; STATE.draftIds = mine;
+  STATE.draftAvail = avail; STATE.draftIds = mine; STATE.draftOwner = owner;
 }
 
 // Load draft ownership once (my roster + free agents) so the FA badge shows on the ROI/Form
@@ -3174,7 +3184,7 @@ async function loadDraftOwnership() {
     const me = (d.league_entries || []).find(e =>
       ((e.player_first_name || '') + ' ' + (e.player_last_name || '')).trim().toLowerCase() === 'rui neves');
     const status = await draftFetch('/league/' + DRAFT_LEAGUE_ID + '/element-status');
-    applyDraftStatus(status, me);
+    applyDraftStatus(status, me, d.league_entries);
     STATE.draftOwnLoaded = true;
   } catch (e) { /* proxy down — leave FA badges off */ }
   finally { STATE.draftOwnLoading = false; renderROI(); }
@@ -3226,7 +3236,7 @@ async function renderDraftSquad(details) {
       ((e.player_first_name || '') + ' ' + (e.player_last_name || '')).trim().toLowerCase() === 'rui neves');
     if (!me) { el.innerHTML = '<div class="loading">Your draft team not found in this league</div>'; return; }
     const status = await draftFetch('/league/' + DRAFT_LEAGUE_ID + '/element-status');
-    applyDraftStatus(status, me);
+    applyDraftStatus(status, me, details.league_entries);
     STATE.draftOwnLoaded = true;
     const mineIds = STATE.draftIds; renderROI();
     if (!mineIds.length) { el.innerHTML = '<div class="loading">No roster found</div>'; return; }
