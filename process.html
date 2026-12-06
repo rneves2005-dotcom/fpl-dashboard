@@ -105,6 +105,7 @@ tr:hover td{background:var(--bg-inset)}
     <div class="legend">
       <b>xG Score</b> = projected net xG per game over the next <span class="hz-lbl">5</span> (your attack × opponents' leakiness − your defense × opponents' threat, venue-adjusted) — one number for how ownable a team's assets are.
       <b>Att</b> = projected xG created (buy their attackers, higher=greener), <b>Def</b> = projected xG conceded (buy their clean sheets, lower=greener).
+      <b>G%</b> = model-implied P(team scores ≥1) = 1−e<sup>−Att</sup>; <b>CS%</b> = P(clean sheet) = e<sup>−Def</sup> — Poisson probabilities straight from those λ's, per game over the horizon (hover for fair decimal odds). Set <b>Next 1</b> for the single-fixture read.
       <b>Market</b> = net transfers this GW (the "template" forming — green bought / red sold). <b>Signal</b> crosses process with sentiment:
       <span class="tag con">CONSENSUS</span> good + crowd buying (safe/template) · <span class="tag edge">EDGE</span> good + crowd NOT on it (front-run) · <span class="tag trap">TRAP</span> weak + crowd buying (fade) · <span class="tag exo">EXODUS</span> weak + sold.
     </div>
@@ -372,15 +373,18 @@ function renderTargets(){
     if(pt&&mt)return['CONSENSUS','con']; if(pt)return['EDGE','edge'];
     if(pb&&mt)return['TRAP','trap']; if(pb&&mb)return['EXODUS','exo']; return['',''];};
   rows.sort((a,b)=>b.score-a.score);
-  document.querySelector('#t-score thead').innerHTML='<tr><th class="l">#</th><th class="l">Team</th><th>xG Score</th><th>Att</th><th>Def</th><th>Market</th><th class="l">Signal</th></tr>';
+  document.querySelector('#t-score thead').innerHTML='<tr><th class="l">#</th><th class="l">Team</th><th>xG Score</th><th>Att</th><th>Def</th><th title="model-implied P(team scores ≥1) — Poisson on projected xG for">G%</th><th title="model-implied P(clean sheet) — Poisson on projected xG against">CS%</th><th>Market</th><th class="l">Signal</th></tr>';
   document.querySelector('#t-score tbody').innerHTML=rows.map((r,i)=>{
     const [lbl,cls]=sig(r), k=r.netT/1000;
+    const gp=1-Math.exp(-r.pa), csp=Math.exp(-r.pd);          // Poisson: team-to-score & clean-sheet probabilities from the projected λ's
     return `<tr>
       <td class="pos">${i+1}</td>
       <td class="l team">${r.o.name}</td>
       <td class="num" style="background:${scaleBg(r.score,-0.6,1.2)};font-weight:600">${(r.score>0?'+':'')+r.score.toFixed(2)}</td>
       <td class="num" style="background:${scaleBg(r.pa,0.9,1.9)}">${r.pa.toFixed(2)}</td>
       <td class="num" style="background:${scaleBg(r.pd,0.9,1.9,true)}">${r.pd.toFixed(2)}</td>
+      <td class="num" style="background:${scaleBg(gp,0.55,0.88)}" title="team to score ≥1 · fair odds ${(1/gp).toFixed(2)}">${Math.round(gp*100)}%</td>
+      <td class="num" style="background:${scaleBg(csp,0.13,0.45)}" title="clean sheet · fair odds ${(1/csp).toFixed(2)}">${Math.round(csp*100)}%</td>
       <td class="num" style="color:${k>0?'var(--good)':k<0?'var(--bad)':'var(--ink-faint)'};font-weight:600">${(k>=0?'+':'')+k.toFixed(0)}k</td>
       <td class="l">${lbl?`<span class="tag ${cls}">${lbl}</span>`:''}</td>
     </tr>`;
