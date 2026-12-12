@@ -1737,21 +1737,26 @@ function renderHero() {
   const profitStr = (profit >= 0 ? '+' : '') + '£' + profit.toFixed(1) + 'm';
   document.getElementById('stat-tv').textContent = 'TV £' + tv + 'm · ' + profitStr;
 
-  // Chips remaining — FPL gives 2 of each chip per season (H1 + H2 halves)
+  // Chips — 26/27 gives TWO sets of each chip: a first-half set (use by GW19)
+  // and a second-half set (GW20+). Track both halves so an expiring H1 chip
+  // stays visible instead of being hidden behind the full H2 set.
   const chipsUsed = (STATE.history.chips || []);
-  const h2Chips = chipsUsed.filter(c => c.event >= 20);
-  const h2Names = h2Chips.map(c => c.name);
-  const remaining = [];
-  if (!h2Names.includes('wildcard')) remaining.push('WC');
-  if (!h2Names.includes('freehit')) remaining.push('FH');
-  if (!h2Names.includes('bboost')) remaining.push('BB');
-  if (!h2Names.includes('3xc')) remaining.push('TC');
-  // Exclude currently-active chip from "remaining" as it's in play
-  const activeIdx = remaining.indexOf(chipLabel(activeChip));
-  if (activeIdx >= 0) remaining.splice(activeIdx, 1);
+  const CHIP_TYPES = [
+    { keys: ['wildcard'], label: 'WC' },
+    { keys: ['freehit'], label: 'FH' },
+    { keys: ['bboost'], label: 'BB' },
+    { keys: ['3xc', 'triplecaptain'], label: 'TC' },
+  ];
+  const h1Used = new Set(chipsUsed.filter(c => c.event <= 19).map(c => c.name));
+  const h2Used = new Set(chipsUsed.filter(c => c.event >= 20).map(c => c.name));
+  const h1Left = CHIP_TYPES.filter(t => !t.keys.some(k => h1Used.has(k))).map(t => t.label);
+  const h2Left = CHIP_TYPES.filter(t => !t.keys.some(k => h2Used.has(k))).map(t => t.label);
+  const totalLeft = h1Left.length + h2Left.length;
 
-  document.getElementById('stat-chips').textContent = remaining.length;
-  document.getElementById('stat-chips-list').textContent = remaining.length ? remaining.join(' · ') : 'All chips used';
+  document.getElementById('stat-chips').textContent = totalLeft;
+  const h1Str = 'H1: ' + (h1Left.length ? h1Left.join('·') + ' (by GW19)' : 'none');
+  const h2Str = 'H2: ' + (h2Left.length ? h2Left.join('·') : 'none');
+  document.getElementById('stat-chips-list').textContent = totalLeft ? `${h1Str} · ${h2Str}` : 'All chips used';
 
   // Chip-active indicator under total points
   const chipActiveEl = document.getElementById('stat-chip-active');
