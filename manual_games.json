@@ -56,5 +56,32 @@
       "Zalazar": 21,
       "Derry": 15
     }
+  },
+  {
+    "team": "scp",
+    "comp": "TAÇA",
+    "family": "cup",
+    "date": "2026-12-16",
+    "opp": "ATL",
+    "home": true,
+    "score": "7-1",
+    "minutes": {
+      "Diego Callai": 90,
+      "Vagiannidis": 90,
+      "Ba": 90,
+      "Araujo": 90,
+      "Doumbia": 90,
+      "Luis Guilherme": 90,
+      "Debast": 61,
+      "Altimira": 61,
+      "Ioannidis": 61,
+      "Zalazar": 71,
+      "Irankunda": 71,
+      "Nel": 29,
+      "Andersen": 29,
+      "Quaresma": 29,
+      "Pedro Lima": 19,
+      "Derry": 19
+    }
   }
 ]
