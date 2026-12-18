@@ -24,7 +24,7 @@ BASE = "https://fantasy.premierleague.com/api"
 HERE = os.path.dirname(os.path.abspath(__file__))
 IDS_FILE = os.path.normpath(os.path.join(HERE, "..", "hof_manager_ids.json"))
 POS = {1: "GK", 2: "DEF", 3: "MID", 4: "FWD"}
-LEADING = {179777: "🧭 Dollimore (leading)", 53517: "⏰ Crellin (deadline)"}
+LEADING = {179777: "🧭 Dollimore (leading)", 53517: "⏰ Crellin (deadline)", 31398: "👑 Butler (HoF)"}
 WATCH = ["ARS", "LIV", "CHE", "MCI", "MUN", "TOT", "BHA", "NEW", "EVE"]
 
 
