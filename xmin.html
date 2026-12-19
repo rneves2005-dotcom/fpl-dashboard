@@ -223,7 +223,7 @@ const cupCache={}; // teamId -> {cols:[...], misses:n}
 let view={team:"", sort:"mins", filt:"all", comp:"all"};
 
 /* ---------- normalise names for the per-team ESPN↔FPL join ---------- */
-const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim();
+const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[ßøłđðþæœıĳ]/g,c=>({"ß":"ss","ø":"o","ł":"l","đ":"d","ð":"d","þ":"th","æ":"ae","œ":"oe","ı":"i","ĳ":"ij"}[c])).replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim();
 const lastTok=s=>{const p=norm(s).split(" ");return p[p.length-1]||"";};
 
 async function load(){
