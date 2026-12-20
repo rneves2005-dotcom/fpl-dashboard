@@ -37,6 +37,8 @@ PAGE = r"""<!doctype html><html><head><meta charset="utf-8">
   .b-saveall{border-color:var(--grn);background:var(--grn);color:#04210d;font-weight:700}
   .b-saveall:hover{background:#3fb950;border-color:#3fb950}
   .b-exp{border-color:var(--acc);color:var(--acc)}
+  .b-xls{border-color:#1f6feb;color:#79b8ff}
+  .b-xls:hover{border-color:#79b8ff}
   .wrap{padding:10px 20px 80px}
   table{width:100%;border-collapse:collapse}
   th{text-align:left;color:var(--mut);font:600 11px 'Barlow';text-transform:uppercase;letter-spacing:.5px;padding:8px 6px;border-bottom:1px solid var(--line);position:sticky;top:57px;background:var(--bg)}
@@ -61,6 +63,7 @@ PAGE = r"""<!doctype html><html><head><meta charset="utf-8">
   <button class="b-add" onclick="addRow()">＋ Add Player</button>
   <button class="b-saveall" onclick="saveAll()">💾 Save All</button>
   <button class="b-exp" onclick="exportJson()">⬆ Publish to Live</button>
+  <button class="b-xls" onclick="toExcel()">📊 Sync to Excel</button>
   <span class="count" id="count"></span>
 </div>
 <div class="wrap">
@@ -150,6 +153,11 @@ async function exportJson(){
   if(r.ok)toast(r.count+' scorers · '+(r.published||'saved'), !/fail|error/.test(r.published||''));
   else toast('Publish failed',false);
 }
+async function toExcel(){
+  toast('Writing Squads_Data.xlsx…');
+  const r=await fetch('/api/toexcel',{method:'POST'}).then(x=>x.json()).catch(()=>({ok:false}));
+  toast(r.ok ? (r.msg||'Excel updated')+' — now Refresh in Excel' : 'Excel sync failed'+(r.msg?': '+r.msg:''), !!r.ok);
+}
 function guardDiscard(){return unsaved()>0 ? confirm(unsaved()+' unsaved change(s) will be lost. Discard them?') : true;}
 let t;$('#q').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{if(guardDiscard())load();},300)});
 $('#fdiv').addEventListener('change',async()=>{if(!guardDiscard())return;$('#fclub').value='';await refreshClubs();load();});
@@ -230,6 +238,14 @@ class H(http.server.BaseHTTPRequestHandler):
             if u.path=="/api/delete":
                 c=db();c.execute("DELETE FROM players WHERE id=?",(body.get("id"),));c.commit();c.close()
                 return self._send(200,json.dumps({"ok":True}))
+            if u.path=="/api/toexcel":
+                import subprocess, sys
+                script=os.path.join(os.path.dirname(os.path.abspath(__file__)),"squads_to_excel.py")
+                r=subprocess.run([sys.executable,script],capture_output=True,text=True,timeout=180)
+                if r.returncode==0:
+                    pl=next((l.strip() for l in (r.stdout or '').splitlines() if l.strip().lower().startswith("players")),"")
+                    return self._send(200,json.dumps({"ok":True,"msg":pl or "updated"}))
+                return self._send(200,json.dumps({"ok":False,"msg":(r.stderr or '').strip()[-160:]}))
             if u.path=="/api/export":
                 c=db()
                 rows=[dict(r) for r in c.execute("""
