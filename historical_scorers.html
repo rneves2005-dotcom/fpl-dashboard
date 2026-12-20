@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matchday · All-Time Goals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0f14;--panel:#111821;--panel2:#0e141c;--line:#1e2a37;
+    --ink:#e8eef5;--mut:#8ba0b3;--grn:#2ea043;--grn2:#3fb950;--lead:#14301c;--acc:#f5c518;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Barlow',system-ui,sans-serif}
+  a{color:inherit;text-decoration:none}
+  header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:16px 24px;border-bottom:1px solid var(--line)}
+  .brand{font:700 22px 'Oswald',sans-serif;letter-spacing:1px}
+  .brand b{color:var(--grn2)}
+  nav{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap;font:600 13px 'Barlow'}
+  nav a{color:var(--mut);padding:4px 2px;border-bottom:2px solid transparent}
+  nav a:hover{color:var(--ink)}
+  nav a.on{color:var(--grn2);border-color:var(--grn2)}
+  .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 24px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+  select,input{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:14px 'Barlow'}
+  select:focus,input:focus{outline:none;border-color:var(--grn2)}
+  .count{margin-left:auto;color:var(--mut);font-size:13px}
+  .chip{color:var(--grn2);font-weight:700}
+  .wrap{max-width:1000px;margin:0 auto;padding:18px 24px 80px}
+  .board{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .bhead{display:flex;align-items:baseline;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .bhead h2{font:700 19px 'Oswald';margin:0;letter-spacing:.5px}
+  .bhead .tot{margin-left:auto;font:700 22px 'Oswald';color:var(--grn2)}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;color:var(--mut);font:600 11px 'Barlow';text-transform:uppercase;letter-spacing:.6px;padding:10px 10px;border-bottom:1px solid var(--line)}
+  th.r,td.r{text-align:right}
+  td{padding:10px;border-bottom:1px solid #152030;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  td.rk{width:46px;color:var(--mut);font:700 15px 'Oswald'}
+  td.gls{width:64px;font:700 22px 'Oswald';color:var(--grn2)}
+  .pl{font-weight:700}
+  .tag{display:inline-block;margin-left:8px;font:700 10px 'Barlow';letter-spacing:1px;color:var(--grn2);border:1px solid var(--grn);border-radius:5px;padding:1px 5px;vertical-align:middle}
+  .club{color:var(--mut)}
+  td.age{width:50px;color:var(--mut)}
+  tr.leader{background:var(--lead)}
+  tr.leader td{border-bottom-color:#1c4028}
+  tr.leader td.rk{color:var(--grn2)}
+  tr:hover:not(.leader){background:#0f1620}
+  .empty{padding:40px;text-align:center;color:var(--mut)}
+  @media(max-width:620px){.club.sub{display:block;font-size:12px}td.age,th.age{display:none}}
+</style></head>
+<body>
+<header>
+  <div class="brand">MATCH<b>DAY</b> · ALL-TIME GOALS</div>
+  <nav>
+    <a href="scores.html">⚙ Scores</a>
+    <a href="xmin.html">⏱ Minutes</a>
+    <a href="scorers_world.html">📖 Season</a>
+    <a href="historical_scorers.html" class="on">🏅 All-Time</a>
+    <a href="process.html">📊 Process</a>
+  </nav>
+</header>
+
+<div class="controls">
+  <input id="q" placeholder="🔎 Search player…" style="width:200px">
+  <select id="fdiv"><option value="">All Leagues</option></select>
+  <select id="fcty"><option value="">All Countries</option></select>
+  <input id="fclub" list="clublist" placeholder="All Clubs" style="width:170px">
+  <datalist id="clublist"></datalist>
+  <span class="count" id="count"></span>
+</div>
+
+<div class="wrap">
+  <div class="board">
+    <div class="bhead"><h2 id="title">🥅 Historical Goals</h2><span class="tot" id="tot"></span></div>
+    <table><thead><tr>
+      <th class="r">#</th><th class="r">Gls</th><th>Player</th><th>Club</th><th>Country</th><th class="age r">Age</th>
+    </tr></thead><tbody id="rows"></tbody></table>
+  </div>
+</div>
+
+<script>
+let DATA=[];
+const $=s=>document.querySelector(s);
+const esc=s=>(s==null?'':String(s)).replace(/</g,'&lt;');
+const uniq=(a)=>[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y));
+
+async function boot(){
+  try{
+    const d=await fetch('historical_scorers.json?'+Date.now()).then(r=>r.json());
+    DATA=d.rows||[];
+  }catch(e){ $('#rows').innerHTML='<tr><td colspan=6 class=empty>Could not load historical_scorers.json — run “⬇ Export to Dashboard” in the editor first.</td></tr>'; return; }
+  $('#fdiv').innerHTML+=uniq(DATA.map(r=>r.division)).map(d=>`<option>${esc(d)}</option>`).join('');
+  $('#fcty').innerHTML+=uniq(DATA.map(r=>r.country)).map(c=>`<option>${esc(c)}</option>`).join('');
+  refreshClubs();
+  render();
+}
+function refreshClubs(){
+  const dv=$('#fdiv').value, ct=$('#fcty').value;
+  const clubs=uniq(DATA.filter(r=>(!dv||r.division===dv)&&(!ct||r.country===ct)).map(r=>r.club));
+  $('#clublist').innerHTML=clubs.map(c=>`<option value="${esc(c)}">`).join('');
+}
+function render(){
+  const q=$('#q').value.toLowerCase().trim(), dv=$('#fdiv').value, ct=$('#fcty').value, cl=$('#fclub').value.trim().toLowerCase();
+  let rows=DATA.filter(r=>
+    (!q||(r.player||'').toLowerCase().includes(q)) &&
+    (!dv||r.division===dv) && (!ct||r.country===ct) &&
+    (!cl||(r.club||'').toLowerCase()===cl));
+  rows.sort((a,b)=>b.goals-a.goals || (a.player||'').localeCompare(b.player||''));
+  // competition rank (ties share, next skips)
+  let rk=0,prev=null,seen=0;
+  const out=rows.slice(0,500).map(r=>{seen++; if(r.goals!==prev){rk=seen;prev=r.goals;} return {...r,rk};});
+  const scope = dv?('League · '+dv) : ct?('Country · '+ct) : cl?('Club · '+$('#fclub').value) : 'All Leagues & Countries';
+  $('#title').textContent='🥅 Historical Goals — '+scope;
+  $('#tot').textContent=rows.length.toLocaleString();
+  $('#count').innerHTML=`<span class="chip">${rows.length.toLocaleString()}</span> scorers`+(rows.length>500?' · showing top 500':'');
+  if(!out.length){$('#rows').innerHTML='<tr><td colspan=6 class=empty>No players match these filters.</td></tr>';return;}
+  $('#rows').innerHTML=out.map(r=>`
+    <tr class="${r.rk===1?'leader':''}">
+      <td class="rk r">${r.rk}</td>
+      <td class="gls r">${r.goals}</td>
+      <td><span class="pl">${esc(r.player)}</span>${r.rk===1?'<span class="tag">LEADER</span>':''}
+          <span class="club sub">${esc(r.division||'')}</span></td>
+      <td class="club">${esc(r.club)}</td>
+      <td>${esc(r.country)}</td>
+      <td class="age r">${r.age??''}</td>
+    </tr>`).join('');
+}
+['q','fclub'].forEach(id=>$('#'+id).addEventListener('input',render));
+['fdiv','fcty'].forEach(id=>$('#'+id).addEventListener('change',()=>{$('#fclub').value='';refreshClubs();render();}));
+boot();
+</script>
+</body></html>
