@@ -60,7 +60,7 @@ PAGE = r"""<!doctype html><html><head><meta charset="utf-8">
   <select id="sortby"><option value="goals">Sort ▸ Goals</option><option value="club">Sort ▸ Club / Shirt</option></select>
   <button class="b-add" onclick="addRow()">＋ Add Player</button>
   <button class="b-saveall" onclick="saveAll()">💾 Save All</button>
-  <button class="b-exp" onclick="exportJson()">⬇ Export to Dashboard</button>
+  <button class="b-exp" onclick="exportJson()">⬆ Publish to Live</button>
   <span class="count" id="count"></span>
 </div>
 <div class="wrap">
@@ -145,8 +145,10 @@ async function del(btn){
   if(r.ok){tr.remove();toast('Deleted')}else toast('Error',false);
 }
 async function exportJson(){
-  const r=await fetch('/api/export',{method:'POST'}).then(x=>x.json());
-  if(r.ok)toast('Exported '+r.count+' scorers → dashboard ✓');else toast('Export failed',false);
+  toast('Publishing…');
+  const r=await fetch('/api/export',{method:'POST'}).then(x=>x.json()).catch(()=>({ok:false}));
+  if(r.ok)toast(r.count+' scorers · '+(r.published||'saved'), !/fail|error/.test(r.published||''));
+  else toast('Publish failed',false);
 }
 function guardDiscard(){return unsaved()>0 ? confirm(unsaved()+' unsaved change(s) will be lost. Discard them?') : true;}
 let t;$('#q').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{if(guardDiscard())load();},300)});
@@ -237,11 +239,27 @@ class H(http.server.BaseHTTPRequestHandler):
                       RANK() OVER (PARTITION BY country  ORDER BY goals DESC) rk_country
                     FROM players WHERE goals>0 ORDER BY goals DESC""")]
                 c.close()
-                import datetime
+                import datetime, subprocess
                 payload={"generated":datetime.datetime.now().isoformat(timespec="seconds"),
                          "metric":"historical career league goals","count":len(rows),"rows":rows}
                 open(EXPORT,"w").write(json.dumps(payload,ensure_ascii=False))
-                return self._send(200,json.dumps({"ok":True,"count":len(rows),"path":EXPORT}))
+                published="saved locally"
+                try:
+                    def git(*a): return subprocess.run(["git","-C",REPO,*a],capture_output=True,text=True,timeout=90)
+                    git("add","historical_scorers.json")
+                    stamp=datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+                    cm=git("commit","-m",f"auto: squads scorers update {stamp}")
+                    blob=((cm.stdout or '')+(cm.stderr or '')).lower()
+                    if cm.returncode!=0 and "nothing to commit" in blob:
+                        published="no changes since last publish"
+                    elif cm.returncode!=0:
+                        published="commit failed: "+((cm.stderr or cm.stdout) or '').strip()[:120]
+                    else:
+                        pu=git("push")
+                        published="pushed live \u2713" if pu.returncode==0 else "committed, push failed: "+(pu.stderr or '').strip()[:120]
+                except Exception as e:
+                    published="git error: "+str(e)
+                return self._send(200,json.dumps({"ok":True,"count":len(rows),"published":published}))
         except Exception as e:
             return self._send(200,json.dumps({"ok":False,"error":str(e)}))
         return self._send(404,"{}")
