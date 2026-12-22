@@ -244,7 +244,7 @@ class H(http.server.BaseHTTPRequestHandler):
             return self._do_GET()
         except Exception as e:
             import traceback
-            try: open("/tmp/squads_editor_error.log","a").write(traceback.format_exc()+"\n")
+            try: open("/tmp/squads_editor_error.log","a",encoding="utf-8").write(traceback.format_exc()+"\n")
             except Exception: pass
             return self._send(200,json.dumps({"error":str(e),"type":type(e).__name__}))
     def _do_GET(self):
@@ -344,7 +344,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 import datetime, subprocess
                 payload={"generated":datetime.datetime.now().isoformat(timespec="seconds"),
                          "metric":"historical career league goals","count":len(rows),"rows":rows}
-                open(EXPORT,"w").write(json.dumps(payload,ensure_ascii=False))
+                open(EXPORT,"w",encoding="utf-8").write(json.dumps(payload,ensure_ascii=False))
                 # --- squads.json: every club's full roster + career goals (feeds squadgoals.html) ---
                 # Best-effort: a problem here must NEVER block the scorers publish + git push below.
                 try:
@@ -361,11 +361,11 @@ class H(http.server.BaseHTTPRequestHandler):
                                    "league":_sq_clean(r["division"]) or "","country":_sq_clean(r["country"]) or "",
                                    "goals":_as_int(r["goals"]),"shirt":_sq_clean(r["shirt"]) or "","age":_sq_clean(r["age"]) or ""})
                     c2.close()
-                    open(SQUADS_JSON,"w").write(json.dumps(
+                    open(SQUADS_JSON,"w",encoding="utf-8").write(json.dumps(
                         {"generated":payload["generated"],"count":len(sq),"players":sq},
                         ensure_ascii=False,separators=(",",":")))
                 except Exception as _sqe:
-                    try: open("/tmp/squads_editor_error.log","a").write("squads.json export failed: "+repr(_sqe)+"\n")
+                    try: open("/tmp/squads_editor_error.log","a",encoding="utf-8").write("squads.json export failed: "+repr(_sqe)+"\n")
                     except Exception: pass
                 published="saved locally"
                 try:
