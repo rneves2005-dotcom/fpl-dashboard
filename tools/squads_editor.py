@@ -212,9 +212,9 @@ async function del(btn){
 }
 async function exportJson(){
   toast('Publishing…');
-  const r=await fetch('/api/export',{method:'POST'}).then(x=>x.json()).catch(()=>({ok:false}));
+  const r=await fetch('/api/export',{method:'POST'}).then(x=>x.json()).catch(e=>({ok:false,error:String(e)}));
   if(r.ok)toast(r.count+' scorers · '+(r.published||'saved'), !/fail|error/.test(r.published||''));
-  else toast('Publish failed',false);
+  else toast('Publish failed'+(r.error?': '+r.error:''),false);
 }
 async function toExcel(){
   toast('Writing Squads_Data.xlsx…');
@@ -346,19 +346,27 @@ class H(http.server.BaseHTTPRequestHandler):
                          "metric":"historical career league goals","count":len(rows),"rows":rows}
                 open(EXPORT,"w").write(json.dumps(payload,ensure_ascii=False))
                 # --- squads.json: every club's full roster + career goals (feeds squadgoals.html) ---
-                c2=db()
-                sq=[]
-                for r in c2.execute("""SELECT player,club,country,division,goals,shirt,age
-                                       FROM players
-                                       WHERE TRIM(COALESCE(club,''))<>'' AND TRIM(COALESCE(player,''))<>''
-                                       ORDER BY club, goals DESC, player"""):
-                    sq.append({"player":_sq_clean(r["player"]),"club":_sq_clean(r["club"]),
-                               "league":_sq_clean(r["division"]) or "","country":_sq_clean(r["country"]) or "",
-                               "goals":int(r["goals"] or 0),"shirt":_sq_clean(r["shirt"]) or "","age":_sq_clean(r["age"]) or ""})
-                c2.close()
-                open(SQUADS_JSON,"w").write(json.dumps(
-                    {"generated":payload["generated"],"count":len(sq),"players":sq},
-                    ensure_ascii=False,separators=(",",":")))
+                # Best-effort: a problem here must NEVER block the scorers publish + git push below.
+                try:
+                    def _as_int(v):
+                        try: return int(float(v))
+                        except (TypeError, ValueError): return 0
+                    c2=db()
+                    sq=[]
+                    for r in c2.execute("""SELECT player,club,country,division,goals,shirt,age
+                                           FROM players
+                                           WHERE TRIM(COALESCE(club,''))<>'' AND TRIM(COALESCE(player,''))<>''
+                                           ORDER BY club, goals DESC, player"""):
+                        sq.append({"player":_sq_clean(r["player"]),"club":_sq_clean(r["club"]),
+                                   "league":_sq_clean(r["division"]) or "","country":_sq_clean(r["country"]) or "",
+                                   "goals":_as_int(r["goals"]),"shirt":_sq_clean(r["shirt"]) or "","age":_sq_clean(r["age"]) or ""})
+                    c2.close()
+                    open(SQUADS_JSON,"w").write(json.dumps(
+                        {"generated":payload["generated"],"count":len(sq),"players":sq},
+                        ensure_ascii=False,separators=(",",":")))
+                except Exception as _sqe:
+                    try: open("/tmp/squads_editor_error.log","a").write("squads.json export failed: "+repr(_sqe)+"\n")
+                    except Exception: pass
                 published="saved locally"
                 try:
                     def git(*a): return subprocess.run(["git","-C",REPO,*a],capture_output=True,text=True,timeout=90)

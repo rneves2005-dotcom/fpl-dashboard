@@ -72,7 +72,9 @@ body{background:var(--bg); color:var(--ink); font-family:"Barlow",system-ui,-app
 .sel table{width:100%; border-collapse:collapse; font-size:13.5px}
 .sel th{font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-3); font-weight:700; padding:7px 10px; text-align:left; border-bottom:1px solid var(--line); cursor:pointer; user-select:none; white-space:nowrap}
 .sel th:hover{color:var(--accent)}
-.sel th .ar{font-size:8px; margin-left:2px}
+.sel th .ar{font-size:8px; margin-left:3px}
+.sel th .ar.dim{opacity:.3}
+.sel th .ar.on{color:var(--accent)}
 .sel th.n,.sel td.n{text-align:center; width:40px}
 .sel th.r,.sel td.r{text-align:right; font-variant-numeric:tabular-nums}
 .sel td{padding:7px 10px; border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
@@ -110,7 +112,7 @@ body{background:var(--bg); color:var(--ink); font-family:"Barlow",system-ui,-app
     </span>
   </header>
 
-  <div class="hint">Pick a league and two clubs — each roster fills in from your squads database, ranked by career league goals. Tap a shirt to filter.</div>
+  <div class="hint">Pick a league and two clubs — rosters rank by career league goals (goals only). Tap a shirt to filter · click <b>#</b> or <b>Goals</b> to sort · the right panel shows the two picked teams' top scorers.</div>
 
   <div class="controls">
     <span><label>League</label><select id="leagueSel"></select></span>
@@ -228,7 +230,7 @@ function renderClub(side){
   // shirt chips: distinct shirts of this club, numeric order
   const shirts=[...new Set(o.players.map(p=>String(p.shirt)).filter(s=>s!==""))]
     .sort((a,b)=>{const x=parseInt(a,10),y=parseInt(b,10);return (isNaN(x)?9999:x)-(isNaN(y)?9999:y);});
-  const ar=(k)=> by===k ? `<span class="ar">${dir<0?'▼':'▲'}</span>` : "";
+  const cue=(k)=> by===k ? `<span class="ar on">${dir<0?'▼':'▲'}</span>` : `<span class="ar dim">⇅</span>`;
 
   let body=rows.map((p,i)=>{
     const lead = by==='goals' && !flt.size && i===0 && (+p.goals||0)>0;
@@ -252,9 +254,9 @@ function renderClub(side){
     ${flt.size?`<div class="shirtbar"><button class="clearf" data-clear="${side}">✕ clear ${flt.size} shirt filter${flt.size>1?'s':''}</button></div>`:''}
     <div class="sel"><table>
       <thead><tr>
-        <th class="n" data-sort="${side}:shirt">#${ar('shirt')}</th>
+        <th class="n" data-sort="${side}:shirt">#${cue('shirt')}</th>
         <th data-sort="${side}:player">Player</th>
-        <th class="r" data-sort="${side}:goals">Goals${ar('goals')}</th>
+        <th class="r" data-sort="${side}:goals">Goals${cue('goals')}</th>
       </tr></thead>
       <tbody>${body}</tbody>
       <tfoot><tr class="foot-row"><td></td><td>${rows.length} player${rows.length!==1?'s':''}</td><td class="gl">${shown}</td></tr></tfoot>
@@ -263,10 +265,16 @@ function renderClub(side){
 
 function renderLeague(){
   const panel=$("#leaguePanel");
-  const title = state.league || "All leagues";
-  let pool=[];
-  if(state.league){ for(const cl of (leagues[state.league]||[])) pool=pool.concat(byClub[cl].players); }
-  else pool=DATA?DATA.players:[];
+  // selected teams take priority: pool only the chosen clubs; else the whole league; else everything
+  const sel=[state.home, state.away].filter(c=>c && byClub[c]);
+  let pool=[], title, badge="Top 50";
+  if(sel.length){
+    for(const cl of sel) pool=pool.concat(byClub[cl].players);
+    title=sel.join("  +  "); badge="Selected";
+  } else if(state.league){
+    for(const cl of (leagues[state.league]||[])) pool=pool.concat(byClub[cl].players);
+    title=state.league;
+  } else { pool=DATA?DATA.players:[]; title="All leagues"; }
   const top=pool.filter(p=>(+p.goals||0)>0).sort((a,b)=>(+b.goals||0)-(+a.goals||0)).slice(0,50);
   const lead=top.length?top[0].goals:0;
   const body=top.map((p,i)=>`<tr class="${i===0?'lead':''}">
@@ -275,7 +283,7 @@ function renderLeague(){
      <td class="cl">${esc(p.club)}</td>
      <td class="gl">${+p.goals||0}</td></tr>`).join("");
   panel.innerHTML=`
-    <div class="p-head"><span class="crest-ph">★</span><span class="p-name">${esc(title)}</span><span class="p-count">Top 50</span></div>
+    <div class="p-head"><span class="crest-ph">★</span><span class="p-name">${esc(title)}</span><span class="p-count">${badge}</span></div>
     <div class="sel"><table>
       <thead><tr><th class="n">#</th><th>Player</th><th>Club</th><th class="r">Goals</th></tr></thead>
       <tbody>${body||'<tr><td colspan="4" class="empty">No scorers.</td></tr>'}</tbody>
@@ -287,13 +295,13 @@ function renderAll(){ renderClub("home"); renderClub("away"); renderLeague(); }
 function wire(){
   $("#leagueSel").onchange=e=>{ state.league=e.target.value; SV.set("league",state.league);
     buildClubSels(); renderAll(); };
-  $("#homeSel").onchange=e=>{ state.home=e.target.value; SV.set("home",state.home); state.filter.home.clear(); renderClub("home"); };
-  $("#awaySel").onchange=e=>{ state.away=e.target.value; SV.set("away",state.away); state.filter.away.clear(); renderClub("away"); };
+  $("#homeSel").onchange=e=>{ state.home=e.target.value; SV.set("home",state.home); state.filter.home.clear(); renderClub("home"); renderLeague(); };
+  $("#awaySel").onchange=e=>{ state.away=e.target.value; SV.set("away",state.away); state.filter.away.clear(); renderClub("away"); renderLeague(); };
   $("#swapBtn").onclick=()=>{ const h=state.home; state.home=state.away; state.away=h;
     SV.set("home",state.home); SV.set("away",state.away);
     $("#homeSel").value=state.home; $("#awaySel").value=state.away;
     const f=state.filter.home; state.filter.home=state.filter.away; state.filter.away=f;
-    renderClub("home"); renderClub("away"); };
+    renderClub("home"); renderClub("away"); renderLeague(); };
   // delegated clicks: shirt filter, sort headers, clear
   document.querySelector(".track").addEventListener("click",ev=>{
     const sh=ev.target.closest(".shirt");
