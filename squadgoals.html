@@ -138,10 +138,11 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",
 let DATA=null, byClub={}, leagues={}, clubList=[];
 const SV={ get:(k,d)=>{try{return localStorage.getItem("hs_"+k)??d}catch(e){return d}},
            set:(k,v)=>{try{localStorage.setItem("hs_"+k,v)}catch(e){}} };
+function natDir(by){ return by==='shirt'?1:-1; }  // shirt defaults ascending (1 first); goals descending (most first)
 const state={
   league:SV.get("league",""), home:SV.get("home",""), away:SV.get("away",""),
   sort:{home:SV.get("sort",'goals'), away:SV.get("sort",'goals')},
-  dir:{home:-1, away:-1},
+  dir:{home:natDir(SV.get("sort",'goals')), away:natDir(SV.get("sort",'goals'))},
   filter:{home:new Set(), away:new Set()}
 };
 
@@ -149,7 +150,7 @@ function mode(obj){ let best="",n=-1; for(const k in obj){ if(obj[k]>n){n=obj[k]
 
 async function load(){
   try{
-    const r=await fetch("squads.json",{cache:"force-cache"});
+    const r=await fetch("squads.json",{cache:"no-cache"});  // revalidate each load so a fresh Publish shows up (304 when unchanged)
     if(!r.ok) throw new Error("HTTP "+r.status);
     DATA=await r.json();
   }catch(e){
@@ -311,7 +312,7 @@ function wire(){
     if(cl){ state.filter[cl.dataset.clear].clear(); renderClub(cl.dataset.clear); return; }
     const th=ev.target.closest("[data-sort]");
     if(th){ const [side,by]=th.dataset.sort.split(":");
-      if(state.sort[side]===by) state.dir[side]*=-1; else { state.sort[side]=by; state.dir[side]=(by==='shirt')?1:-1; }
+      if(state.sort[side]===by) state.dir[side]*=-1; else { state.sort[side]=by; state.dir[side]=natDir(by); }
       SV.set("sort",state.sort[side]); renderClub(side); return; }
   });
 }
