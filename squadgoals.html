@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Historic Squads · Matchday</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#eef1f5; --surface:#ffffff; --surface-2:#eaeef3; --line:#dde3ea;
+  --ink:#131a22; --ink-2:#596673; --ink-3:#8c98a5;
+  --accent:#0b8a4b; --accent-soft:#e2f3ea; --live:#e03131;
+  --shadow:0 1px 2px rgba(16,28,40,.05),0 6px 18px rgba(16,28,40,.05);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1218; --surface:#161d25; --surface-2:#1e2831; --line:#2a333d;
+  --ink:#eef3f8; --ink-2:#9babba; --ink-3:#6a7784;
+  --accent:#2bc274; --accent-soft:#143024; --live:#ff5c5c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1218; --surface:#161d25; --surface-2:#1e2831; --line:#2a333d;
+  --ink:#eef3f8; --ink-2:#9babba; --ink-3:#6a7784;
+  --accent:#2bc274; --accent-soft:#143024; --live:#ff5c5c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg); color:var(--ink); font-family:"Barlow",system-ui,-apple-system,Segoe UI,Roboto,sans-serif; font-size:15px; line-height:1.4; -webkit-font-smoothing:antialiased; padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);}
+.wrap{max-width:1240px; margin:0 auto; padding:0 16px}
+.masthead{display:flex; align-items:baseline; gap:10px; padding-block:16px 10px; flex-wrap:wrap}
+.brand{font-family:"Oswald",sans-serif; font-weight:700; font-size:25px; letter-spacing:.06em; text-transform:uppercase; line-height:1}
+.brand .dot{color:var(--accent)}
+.tag{color:var(--ink-3); font-size:12.5px; letter-spacing:.04em; text-transform:uppercase; font-weight:600}
+.navr{margin-left:auto; display:flex; gap:12px; font-size:14px; align-items:center}
+.navr a{color:var(--ink-2); text-decoration:none; font-weight:600; font-size:13px}
+.navr a:hover{color:var(--accent)}
+.navr a.here{color:var(--accent)}
+
+.controls{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:16px; position:sticky; top:0; z-index:5; background:color-mix(in srgb,var(--bg) 90%,transparent); backdrop-filter:blur(8px); padding:8px 0}
+.controls label{font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); margin-right:4px}
+.controls select{font:inherit; font-size:14px; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:9px; padding:8px 10px; max-width:220px}
+.swap{border:1px solid var(--line); background:var(--surface); color:var(--ink-2); border-radius:9px; width:36px; height:36px; cursor:pointer; font-size:15px}
+.swap:hover{color:var(--accent); border-color:var(--accent)}
+
+.track{display:grid; grid-template-columns:1fr 1fr 0.9fr; gap:16px; padding-bottom:50px}
+@media (max-width:980px){ .track{grid-template-columns:1fr 1fr} #leaguePanel{grid-column:1/-1} }
+@media (max-width:720px){ .track{grid-template-columns:1fr} #leaguePanel{grid-column:auto} }
+.panel{background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); overflow:hidden; align-self:start}
+.p-head{display:flex; align-items:center; gap:9px; padding:11px 13px; background:var(--surface-2); border-bottom:1px solid var(--line)}
+.crest-ph{width:26px; height:26px; flex:none; border-radius:50%; background:var(--line); display:grid; place-items:center; font-family:"Oswald"; font-size:9px; font-weight:700; color:var(--ink-3); text-transform:uppercase}
+.p-name{font-family:"Oswald"; font-weight:600; font-size:16px; letter-spacing:.02em; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.p-side{flex:none; font-size:9.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); border:1px solid var(--line); border-radius:999px; padding:2px 7px}
+.p-count{margin-left:auto; flex:none; font-family:"Oswald"; font-weight:600; font-size:15px; color:var(--accent); font-variant-numeric:tabular-nums}
+.p-sub{font-size:9.5px; color:var(--ink-3); text-transform:uppercase; letter-spacing:.05em; font-weight:600; margin-left:4px}
+
+.shirts{display:flex; flex-wrap:wrap; gap:6px; padding:10px 13px}
+.shirt{min-width:30px; height:30px; padding:0 5px; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:7px; cursor:pointer; font-family:"Oswald"; font-weight:600; font-size:12.5px; font-variant-numeric:tabular-nums; display:grid; place-items:center; transition:transform .05s}
+.shirt:hover{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.shirt:active{transform:scale(.94)}
+.shirt.on{background:var(--accent); border-color:var(--accent); color:#fff}
+.shirtbar{display:flex; align-items:center; gap:8px; padding:0 13px 2px}
+.clearf{font:inherit; font-weight:600; font-size:10.5px; letter-spacing:.03em; text-transform:uppercase; color:var(--ink-2); background:transparent; border:1px solid var(--line); border-radius:999px; padding:3px 9px; cursor:pointer}
+.clearf:hover{color:var(--accent); border-color:var(--accent)}
+
+.sel{border-top:1px solid var(--line)}
+.sel table{width:100%; border-collapse:collapse; font-size:13.5px}
+.sel th{font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-3); font-weight:700; padding:7px 10px; text-align:left; border-bottom:1px solid var(--line); cursor:pointer; user-select:none; white-space:nowrap}
+.sel th:hover{color:var(--accent)}
+.sel th .ar{font-size:8px; margin-left:2px}
+.sel th.n,.sel td.n{text-align:center; width:40px}
+.sel th.r,.sel td.r{text-align:right; font-variant-numeric:tabular-nums}
+.sel td{padding:7px 10px; border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.sel tr:last-child td{border-bottom:none}
+.sel td.jr{font-family:"Oswald"; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; text-align:center}
+.sel td.nm{font-weight:600}
+.sel td.cl{color:var(--ink-2); font-size:12px}
+.sel td.gl{font-family:"Oswald"; font-weight:600; color:var(--accent); text-align:right}
+.sel tr.lead td{background:var(--accent-soft)}
+.sel tr.lead td.nm{font-weight:700}
+.sel td.ld{font-size:9px; color:var(--accent); font-weight:700; letter-spacing:.04em}
+.foot-row td{font-weight:700; background:var(--surface-2); border-top:2px solid var(--line)!important}
+.empty{padding:20px 13px; color:var(--ink-3); font-size:13px; font-style:italic}
+.ldg{padding:28px 13px; color:var(--ink-3); font-size:13px; text-align:center}
+.spin{display:inline-block; width:12px; height:12px; border:2px solid var(--line); border-top-color:var(--accent); border-radius:50%; animation:spin .7s linear infinite; vertical-align:-2px; margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hint{color:var(--ink-3); font-size:12px; padding:0 0 14px; font-style:italic}
+.foot{text-align:center; color:var(--ink-3); font-size:11.5px; padding:10px 0 30px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <h1 class="brand">Match<span class="dot">day</span></h1>
+    <span class="tag">Historic Squads</span>
+    <span class="navr">
+      <a href="scores.html">⚽ Scores</a>
+      <a href="tracker.html" title="Live Lineup Tracker">📋 Lineups</a>
+      <a href="xmin.html" title="Minutes Tracker">⏱ Minutes</a>
+      <a href="scorers_world.html" title="Worldwide league top scorers">🥅 Scorers</a>
+      <a href="historical_scorers.html" title="All-time historical goal ranks">🏅 All-Time</a>
+      <a href="squadgoals.html" class="here" title="Historic squad goals">🏟 Squads</a>
+      <a href="process.html" title="League Process Board">📊 Process</a>
+    </span>
+  </header>
+
+  <div class="hint">Pick a league and two clubs — each roster fills in from your squads database, ranked by career league goals. Tap a shirt to filter.</div>
+
+  <div class="controls">
+    <span><label>League</label><select id="leagueSel"></select></span>
+    <span><label>Home</label><select id="homeSel"></select></span>
+    <button class="swap" id="swapBtn" title="Swap home / away">⇄</button>
+    <span><label>Away</label><select id="awaySel"></select></span>
+  </div>
+
+  <div class="track">
+    <section class="panel" id="homePanel"></section>
+    <section class="panel" id="awayPanel"></section>
+    <section class="panel" id="leaguePanel"></section>
+  </div>
+
+  <div class="foot">Data: your squads database · career league goals · <span id="stamp"></span></div>
+</div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let DATA=null, byClub={}, leagues={}, clubList=[];
+const SV={ get:(k,d)=>{try{return localStorage.getItem("hs_"+k)??d}catch(e){return d}},
+           set:(k,v)=>{try{localStorage.setItem("hs_"+k,v)}catch(e){}} };
+const state={
+  league:SV.get("league",""), home:SV.get("home",""), away:SV.get("away",""),
+  sort:{home:SV.get("sort",'goals'), away:SV.get("sort",'goals')},
+  dir:{home:-1, away:-1},
+  filter:{home:new Set(), away:new Set()}
+};
+
+function mode(obj){ let best="",n=-1; for(const k in obj){ if(obj[k]>n){n=obj[k];best=k;} } return best; }
+
+async function load(){
+  try{
+    const r=await fetch("squads.json",{cache:"force-cache"});
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    DATA=await r.json();
+  }catch(e){
+    $("#homePanel").innerHTML='<div class="empty">Could not load squads.json ('+esc(e.message)+'). Publish from the Squads Editor first.</div>';
+    return;
+  }
+  for(const p of DATA.players){
+    const cl=p.club; if(!cl) continue;
+    if(!byClub[cl]) byClub[cl]={lgc:{}, coc:{}, players:[]};
+    byClub[cl].players.push(p);
+    if(p.league) byClub[cl].lgc[p.league]=(byClub[cl].lgc[p.league]||0)+1;
+    if(p.country) byClub[cl].coc[p.country]=(byClub[cl].coc[p.country]||0)+1;
+  }
+  clubList=Object.keys(byClub).sort((a,b)=>a.localeCompare(b));
+  for(const cl of clubList){
+    const o=byClub[cl];
+    o.lg=mode(o.lgc); o.co=mode(o.coc);
+    o.total=o.players.reduce((s,p)=>s+(+p.goals||0),0);
+    const key=o.lg||"— (no league)";
+    (leagues[key]=leagues[key]||[]).push(cl);
+  }
+  if(DATA.generated) $("#stamp").textContent="updated "+DATA.generated.replace("T"," ");
+  buildLeagueSel();
+  // validate saved selections
+  if(state.league && !(state.league in leagues)) state.league="";
+  if(state.home && !byClub[state.home]) state.home="";
+  if(state.away && !byClub[state.away]) state.away="";
+  buildClubSels();
+  wire();
+  renderAll();
+}
+
+function buildLeagueSel(){
+  const sel=$("#leagueSel");
+  const names=Object.keys(leagues).sort((a,b)=>a.localeCompare(b));
+  sel.innerHTML='<option value="">All leagues</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)} (${leagues[n].length})</option>`).join("");
+  sel.value=state.league;
+}
+function clubsForLeague(){
+  let cls = state.league ? (leagues[state.league]||[]).slice() : clubList.slice();
+  cls.sort((a,b)=>a.localeCompare(b));
+  return cls;
+}
+function buildClubSels(){
+  const cls=clubsForLeague();
+  const opts='<option value="">Select club…</option>'+cls.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  const h=$("#homeSel"), a=$("#awaySel");
+  h.innerHTML=opts; a.innerHTML=opts;
+  if(state.home && cls.includes(state.home)) h.value=state.home; else {h.value=""; state.home="";}
+  if(state.away && cls.includes(state.away)) a.value=state.away; else {a.value=""; state.away="";}
+}
+
+function sortPlayers(players, by, dir){
+  const arr=players.slice();
+  arr.sort((p,q)=>{
+    if(by==='goals'){ const d=(+q.goals||0)-(+p.goals||0); if(d) return dir<0?d:-d; }
+    if(by==='shirt'){ const ps=parseInt(p.shirt,10), qs=parseInt(q.shirt,10);
+      const pv=isNaN(ps)?9999:ps, qv=isNaN(qs)?9999:qs; const d=pv-qv; if(d) return dir<0?-d:d; }
+    return String(p.player).localeCompare(String(q.player));
+  });
+  return arr;
+}
+
+function renderClub(side){
+  const panel=$("#"+side+"Panel"), club=state[side];
+  if(!club || !byClub[club]){
+    panel.innerHTML=`<div class="p-head"><span class="crest-ph">—</span><span class="p-name" style="color:var(--ink-3)">Select ${side}…</span><span class="p-side">${side}</span></div><div class="empty">Choose a club above.</div>`;
+    return;
+  }
+  const o=byClub[club];
+  const by=state.sort[side], dir=state.dir[side];
+  const flt=state.filter[side];
+  let rows=sortPlayers(o.players, by, dir);
+  if(flt.size) rows=rows.filter(p=>flt.has(String(p.shirt)));
+  const shown=rows.reduce((s,p)=>s+(+p.goals||0),0);
+  const initials=club.replace(/[^A-Za-z0-9 ]/g,"").split(/\s+/).map(w=>w[0]).join("").slice(0,3)||club.slice(0,2);
+
+  // shirt chips: distinct shirts of this club, numeric order
+  const shirts=[...new Set(o.players.map(p=>String(p.shirt)).filter(s=>s!==""))]
+    .sort((a,b)=>{const x=parseInt(a,10),y=parseInt(b,10);return (isNaN(x)?9999:x)-(isNaN(y)?9999:y);});
+  const ar=(k)=> by===k ? `<span class="ar">${dir<0?'▼':'▲'}</span>` : "";
+
+  let body=rows.map((p,i)=>{
+    const lead = by==='goals' && !flt.size && i===0 && (+p.goals||0)>0;
+    return `<tr class="${lead?'lead':''}">
+      <td class="jr">${esc(p.shirt)}</td>
+      <td class="nm">${esc(p.player)}${lead?' <span class="ld">TOP</span>':''}</td>
+      <td class="gl">${+p.goals||0}</td></tr>`;
+  }).join("");
+  if(!rows.length) body=`<tr><td colspan="3" class="empty">No players for this filter.</td></tr>`;
+
+  panel.innerHTML=`
+    <div class="p-head">
+      <span class="crest-ph">${esc(initials)}</span>
+      <span class="p-name">${esc(club)}</span>
+      <span class="p-side">${side}</span>
+      <span class="p-count">${shown}<span class="p-sub">goals</span></span>
+    </div>
+    <div class="shirtbar"><div class="shirts" data-side="${side}">${
+      shirts.map(s=>`<button class="shirt ${flt.has(s)?'on':''}" data-shirt="${esc(s)}">${esc(s)}</button>`).join("")
+    }</div></div>
+    ${flt.size?`<div class="shirtbar"><button class="clearf" data-clear="${side}">✕ clear ${flt.size} shirt filter${flt.size>1?'s':''}</button></div>`:''}
+    <div class="sel"><table>
+      <thead><tr>
+        <th class="n" data-sort="${side}:shirt">#${ar('shirt')}</th>
+        <th data-sort="${side}:player">Player</th>
+        <th class="r" data-sort="${side}:goals">Goals${ar('goals')}</th>
+      </tr></thead>
+      <tbody>${body}</tbody>
+      <tfoot><tr class="foot-row"><td></td><td>${rows.length} player${rows.length!==1?'s':''}</td><td class="gl">${shown}</td></tr></tfoot>
+    </table></div>`;
+}
+
+function renderLeague(){
+  const panel=$("#leaguePanel");
+  const title = state.league || "All leagues";
+  let pool=[];
+  if(state.league){ for(const cl of (leagues[state.league]||[])) pool=pool.concat(byClub[cl].players); }
+  else pool=DATA?DATA.players:[];
+  const top=pool.filter(p=>(+p.goals||0)>0).sort((a,b)=>(+b.goals||0)-(+a.goals||0)).slice(0,50);
+  const lead=top.length?top[0].goals:0;
+  const body=top.map((p,i)=>`<tr class="${i===0?'lead':''}">
+     <td class="jr">${i+1}</td>
+     <td class="nm">${esc(p.player)}${i===0?' <span class="ld">LEADER</span>':''}</td>
+     <td class="cl">${esc(p.club)}</td>
+     <td class="gl">${+p.goals||0}</td></tr>`).join("");
+  panel.innerHTML=`
+    <div class="p-head"><span class="crest-ph">★</span><span class="p-name">${esc(title)}</span><span class="p-count">Top 50</span></div>
+    <div class="sel"><table>
+      <thead><tr><th class="n">#</th><th>Player</th><th>Club</th><th class="r">Goals</th></tr></thead>
+      <tbody>${body||'<tr><td colspan="4" class="empty">No scorers.</td></tr>'}</tbody>
+    </table></div>`;
+}
+
+function renderAll(){ renderClub("home"); renderClub("away"); renderLeague(); }
+
+function wire(){
+  $("#leagueSel").onchange=e=>{ state.league=e.target.value; SV.set("league",state.league);
+    buildClubSels(); renderAll(); };
+  $("#homeSel").onchange=e=>{ state.home=e.target.value; SV.set("home",state.home); state.filter.home.clear(); renderClub("home"); };
+  $("#awaySel").onchange=e=>{ state.away=e.target.value; SV.set("away",state.away); state.filter.away.clear(); renderClub("away"); };
+  $("#swapBtn").onclick=()=>{ const h=state.home; state.home=state.away; state.away=h;
+    SV.set("home",state.home); SV.set("away",state.away);
+    $("#homeSel").value=state.home; $("#awaySel").value=state.away;
+    const f=state.filter.home; state.filter.home=state.filter.away; state.filter.away=f;
+    renderClub("home"); renderClub("away"); };
+  // delegated clicks: shirt filter, sort headers, clear
+  document.querySelector(".track").addEventListener("click",ev=>{
+    const sh=ev.target.closest(".shirt");
+    if(sh){ const side=sh.parentElement.dataset.side, s=sh.dataset.shirt;
+      const set=state.filter[side]; set.has(s)?set.delete(s):set.add(s); renderClub(side); return; }
+    const cl=ev.target.closest("[data-clear]");
+    if(cl){ state.filter[cl.dataset.clear].clear(); renderClub(cl.dataset.clear); return; }
+    const th=ev.target.closest("[data-sort]");
+    if(th){ const [side,by]=th.dataset.sort.split(":");
+      if(state.sort[side]===by) state.dir[side]*=-1; else { state.sort[side]=by; state.dir[side]=(by==='shirt')?1:-1; }
+      SV.set("sort",state.sort[side]); renderClub(side); return; }
+  });
+}
+
+load();
+</script>
+</body>
+</html>

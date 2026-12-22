@@ -11,9 +11,14 @@ Then open http://127.0.0.1:8799  in your browser.
 import json, sqlite3, http.server, socketserver, urllib.parse, os, webbrowser, threading
 
 DB  = os.environ.get("SQUADS_DB", os.path.expanduser("~/Library/CloudStorage/OneDrive-Personal/Claude/DB/squads.db"))
-REPO= os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO= os.environ.get("SQUADS_REPO", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EXPORT = os.path.join(REPO, "historical_scorers.json")
+SQUADS_JSON = os.path.join(REPO, "squads.json")   # per-club roster+goals feed for squadgoals.html
 PORT= 8799
+
+def _sq_clean(v):
+    if not isinstance(v, str): return v
+    return " ".join(v.replace("_x000D_"," ").replace("\r"," ").replace("\n"," ").split())
 
 def db():
     c = sqlite3.connect(DB); c.row_factory = sqlite3.Row; return c
@@ -36,9 +41,11 @@ PAGE = r"""<!doctype html><html><head><meta charset="utf-8">
   .b-add{border-color:var(--grn);color:#9be3ab}
   .b-saveall{border-color:var(--grn);background:var(--grn);color:#04210d;font-weight:700}
   .b-saveall:hover{background:#3fb950;border-color:#3fb950}
+  .b-reset{border-color:#8b98a9;color:#c9d4e0}.b-reset:hover{border-color:#e6edf3}
   .b-exp{border-color:var(--acc);color:var(--acc)}
   .b-xls{border-color:#1f6feb;color:#79b8ff}
   .b-xls:hover{border-color:#79b8ff}
+  .b-bulk{border-color:#a371f7;color:#d2b8ff}.b-bulk:hover{border-color:#d2b8ff}
   .wrap{padding:10px 20px 80px}
   table{width:100%;border-collapse:collapse}
   th{text-align:left;color:var(--mut);font:600 11px 'Barlow';text-transform:uppercase;letter-spacing:.5px;padding:8px 6px;border-bottom:1px solid var(--line);position:sticky;top:57px;background:var(--bg)}
@@ -59,11 +66,20 @@ PAGE = r"""<!doctype html><html><head><meta charset="utf-8">
   <select id="fdiv"><option value="">All Leagues</option></select>
   <select id="fcty"><option value="">All Countries</option></select>
   <input id="fclub" list="clubfilter" placeholder="All Clubs" style="width:150px">
-  <select id="sortby"><option value="goals">Sort ▸ Goals</option><option value="club">Sort ▸ Club / Shirt</option></select>
+  <select id="sortby"><option value="goals">Sort ▸ Goals</option><option value="club">Sort ▸ Club / Shirt</option><option value="blanks">Sort ▸ Blanks on top</option></select>
   <button class="b-add" onclick="addRow()">＋ Add Player</button>
   <button class="b-saveall" onclick="saveAll()">💾 Save All</button>
+  <button class="b-reset" onclick="resetView()" title="Clear filters & show blank rows on top to add players">↺ Reset</button>
+  <label class="sub" title="After a save that leaves nothing unsaved, auto-clear filters and show blanks on top — ready to search the next team/club" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="resetonsave" checked style="width:16px;height:16px;padding:0;margin:0;accent-color:var(--acc)"> ↻ after Save</label>
   <button class="b-exp" onclick="exportJson()">⬆ Publish to Live</button>
   <button class="b-xls" onclick="toExcel()">📊 Sync to Excel</button>
+  <span class="bulkbar" style="display:flex;gap:6px;align-items:center;border-left:1px solid var(--line);padding-left:10px">
+    <span class="sub">Bulk set</span>
+    <select id="bulkfield"><option value="division">League</option><option value="country">Country</option><option value="club">Club</option></select>
+    <span class="sub">→</span>
+    <input id="bulkval" list="bulkvallist" placeholder="value…" style="width:140px">
+    <button class="b-bulk" onclick="bulkApply()">Apply to shown</button>
+  </span>
   <span class="count" id="count"></span>
 </div>
 <div class="wrap">
@@ -76,6 +92,7 @@ PAGE = r"""<!doctype html><html><head><meta charset="utf-8">
 <div id="toast"></div>
 <datalist id="clublist"></datalist>
 <datalist id="clubfilter"></datalist>
+<datalist id="bulkvallist"></datalist>
 <script>
 let LK={clubs:[],countries:[],divisions:[]};
 const $=s=>document.querySelector(s);
@@ -86,6 +103,7 @@ async function boot(){
   $('#fdiv').innerHTML+=LK.divisions.map(d=>`<option>${esc(d)}</option>`).join('');
   $('#fcty').innerHTML+=LK.countries.map(c=>`<option>${esc(c)}</option>`).join('');
   await refreshClubs();
+  fillBulkList();
   load();
 }
 async function refreshClubs(){
@@ -95,6 +113,12 @@ async function refreshClubs(){
 }
 function esc(s){return (s==null?'':String(s)).replace(/"/g,'&quot;').replace(/</g,'&lt;')}
 function opts(list,sel){return list.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('')}
+function registerClub(name){ // slot an auto-created club into the live Club dropdown (no reload needed)
+  if(name && !LK.clubs.includes(name)){
+    LK.clubs.push(name); LK.clubs.sort();
+    $('#clublist').innerHTML=LK.clubs.map(c=>`<option value="${esc(c)}">`).join('');
+  }
+}
 async function load(){
   const p=new URLSearchParams({q:$('#q').value,division:$('#fdiv').value,country:$('#fcty').value,club:$('#fclub').value,sort:$('#sortby').value,limit:400});
   const rows=await fetch('/api/players?'+p).then(x=>x.json());
@@ -124,7 +148,7 @@ async function save(btn){
   const {tr,o}=collect(btn);
   if(!o.player.trim()){toast('Player name required',false);return}
   const r=await fetch('/api/save',{method:'POST',body:JSON.stringify(o)}).then(x=>x.json());
-  if(r.ok){tr.dataset.id=r.id;tr.classList.remove('dirty');updateDirty();toast('Saved ✓')}else toast('Error: '+r.error,false);
+  if(r.ok){tr.dataset.id=r.id;tr.classList.remove('dirty');updateDirty();if(r.newclub)registerClub(r.newclub);if(!maybeResetAfterSave())toast(r.newclub?`Saved ✓ · ＋club "${r.newclub}"`:'Saved ✓');}else toast('Error: '+r.error,false);
 }
 function unsaved(){return document.querySelectorAll('tr.dirty').length}
 function updateDirty(){const n=unsaved();const b=document.querySelector('.b-saveall');if(b){b.textContent=n?`💾 Save All (${n})`:'💾 Save All';b.style.opacity=n?'1':'.55';}}
@@ -136,9 +160,48 @@ async function saveAll(){
     const o={id:tr.dataset.id||null};tr.querySelectorAll('[data-f]').forEach(e=>o[e.dataset.f]=e.value);
     if(!(o.player||'').trim()){fail++;continue;}
     try{const r=await fetch('/api/save',{method:'POST',body:JSON.stringify(o)}).then(x=>x.json());
-      if(r.ok){tr.dataset.id=r.id;tr.classList.remove('dirty');ok++;}else fail++;}catch(e){fail++;}
+      if(r.ok){tr.dataset.id=r.id;tr.classList.remove('dirty');if(r.newclub)registerClub(r.newclub);ok++;}else fail++;}catch(e){fail++;}
   }
-  updateDirty();toast(`Saved ${ok}${fail?' · '+fail+' skipped (need a name)':''} ✓`, !fail);
+  updateDirty();
+  if(!maybeResetAfterSave(`Saved ${ok} ✓ · ready for the next team`))
+    toast(`Saved ${ok}${fail?' · '+fail+' skipped (need a name)':''} ✓`, !fail);
+}
+async function doReset(focusSel){
+  $('#q').value='';$('#fdiv').value='';$('#fcty').value='';$('#fclub').value='';
+  $('#sortby').value='blanks';
+  await refreshClubs();
+  await load();
+  if(focusSel){const el=$(focusSel);if(el)el.focus();}
+}
+async function resetView(){
+  if(!guardDiscard())return;
+  await doReset();
+  toast('Reset · filters cleared, blank rows on top');
+}
+function maybeResetAfterSave(msg){
+  const t=$('#resetonsave');
+  if(t&&t.checked&&unsaved()===0){
+    doReset('#fclub');
+    toast(msg||'Saved ✓ · ready for the next team');
+    return true;
+  }
+  return false;
+}
+function BULK_LABEL(f){return {division:'League',country:'Country',club:'Club'}[f]||f;}
+function fillBulkList(){
+  const f=$('#bulkfield').value;
+  const src=f==='division'?LK.divisions:f==='country'?LK.countries:LK.clubs;
+  $('#bulkvallist').innerHTML=src.map(x=>`<option value="${esc(x)}">`).join('');
+}
+function bulkApply(){
+  const f=$('#bulkfield').value, v=$('#bulkval').value.trim();
+  if(!v){toast('Type or pick a value first',false);return;}
+  const rows=[...document.querySelectorAll('#rows tr')];
+  if(!rows.length){toast('No rows shown',false);return;}
+  let n=0;
+  rows.forEach(tr=>{const el=tr.querySelector('[data-f="'+f+'"]');if(el&&el.value!==v){el.value=v;tr.classList.add('dirty');n++;}});
+  updateDirty();
+  toast(n?`${BULK_LABEL(f)} → ${v} on ${n} row${n==1?'':'s'} · review & Save All`:'Already set on all shown',n>0);
 }
 async function del(btn){
   const {tr,o}=collect(btn);
@@ -164,6 +227,7 @@ $('#fdiv').addEventListener('change',async()=>{if(!guardDiscard())return;$('#fcl
 $('#fcty').addEventListener('change',async()=>{if(!guardDiscard())return;$('#fclub').value='';await refreshClubs();load();});
 $('#fclub').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{if(guardDiscard())load();},300)});
 $('#sortby').addEventListener('change',()=>{if(guardDiscard())load();});
+$('#bulkfield').addEventListener('change',fillBulkList);
 document.addEventListener('input',e=>{const tr=e.target.closest('tr');if(tr){tr.classList.add('dirty');updateDirty();}});
 window.addEventListener('beforeunload',e=>{if(unsaved()>0){e.preventDefault();e.returnValue='';}});
 boot();
@@ -176,6 +240,14 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_response(code);self.send_header("Content-Type",ctype)
         self.send_header("Content-Length",str(len(b)));self.end_headers();self.wfile.write(b)
     def do_GET(self):
+        try:
+            return self._do_GET()
+        except Exception as e:
+            import traceback
+            try: open("/tmp/squads_editor_error.log","a").write(traceback.format_exc()+"\n")
+            except Exception: pass
+            return self._send(200,json.dumps({"error":str(e),"type":type(e).__name__}))
+    def _do_GET(self):
         u=urllib.parse.urlparse(self.path);qs=urllib.parse.parse_qs(u.query)
         if u.path=="/":
             return self._send(200,PAGE,"text/html; charset=utf-8")
@@ -204,7 +276,9 @@ class H(http.server.BaseHTTPRequestHandler):
             if ct:w.append("country=?");p.append(ct)
             if cl:w.append("club=?");p.append(cl)
             where=(" WHERE "+" AND ".join(w)) if w else ""
-            order="club, CAST(shirt AS INTEGER), player" if sort=="club" else "goals DESC, player"
+            if sort=="club":     order="club, CAST(shirt AS INTEGER), player"
+            elif sort=="blanks": order="(player IS NULL OR TRIM(player)='') DESC, club, CAST(shirt AS INTEGER), player"
+            else:                order="goals DESC, player"
             sql=f"""SELECT id,shirt,player,club,country,division,goals,games,age,
                     RANK() OVER (ORDER BY goals DESC) rk FROM players {where}
                     ORDER BY {order} LIMIT ?"""
@@ -234,18 +308,30 @@ class H(http.server.BaseHTTPRequestHandler):
                     nid=(cur.execute("SELECT COALESCE(MAX(id),0)+1 FROM players").fetchone()[0])
                     cur.execute("INSERT INTO players(id,shirt,player,club,country,division,goals,games,age) VALUES(?,?,?,?,?,?,?,?,?)",
                         (nid,fields["shirt"],fields["player"],fields["club"],fields["country"],fields["division"],fields["goals"],fields["games"],fields["age"]))
-                c.commit();c.close();return self._send(200,json.dumps({"ok":True,"id":nid}))
+                # Auto-register a brand-new club in the master Clubs lookup (clubs ONLY,
+                # per Rui — countries/divisions stay manual). Keeps the per-row Club
+                # dropdown + the Excel "Clubs" sheet in sync with new entries.
+                newclub=None
+                if fields["club"]:
+                    if not cur.execute("SELECT 1 FROM clubs WHERE name=? LIMIT 1",(fields["club"],)).fetchone():
+                        ncid=cur.execute("SELECT COALESCE(MAX(id),0)+1 FROM clubs").fetchone()[0]
+                        cur.execute("INSERT INTO clubs(id,name) VALUES(?,?)",(ncid,fields["club"]))
+                        newclub=fields["club"]
+                c.commit();c.close();return self._send(200,json.dumps({"ok":True,"id":nid,"newclub":newclub}))
             if u.path=="/api/delete":
                 c=db();c.execute("DELETE FROM players WHERE id=?",(body.get("id"),));c.commit();c.close()
                 return self._send(200,json.dumps({"ok":True}))
             if u.path=="/api/toexcel":
-                import subprocess, sys
-                script=os.path.join(os.path.dirname(os.path.abspath(__file__)),"squads_to_excel.py")
-                r=subprocess.run([sys.executable,script],capture_output=True,text=True,timeout=180)
-                if r.returncode==0:
-                    pl=next((l.strip() for l in (r.stdout or '').splitlines() if l.strip().lower().startswith("players")),"")
-                    return self._send(200,json.dumps({"ok":True,"msg":pl or "updated"}))
-                return self._send(200,json.dumps({"ok":False,"msg":(r.stderr or '').strip()[-160:]}))
+                # In-process (works both as a script and inside the bundled .app,
+                # which cannot re-shell its own executable). squads_to_excel.run()
+                # reads SQUADS_DB/SQUADS_XLSX from the env and writes the xlsx.
+                try:
+                    import squads_to_excel
+                except ImportError:
+                    import sys as _sys; _sys.path.insert(0, os.path.join(REPO,"tools")); import squads_to_excel
+                res=squads_to_excel.run()
+                n=res.get("counts",{}).get("Players",0)
+                return self._send(200,json.dumps({"ok":True,"msg":f"Players: {n} rows"}))
             if u.path=="/api/export":
                 c=db()
                 rows=[dict(r) for r in c.execute("""
@@ -259,12 +345,26 @@ class H(http.server.BaseHTTPRequestHandler):
                 payload={"generated":datetime.datetime.now().isoformat(timespec="seconds"),
                          "metric":"historical career league goals","count":len(rows),"rows":rows}
                 open(EXPORT,"w").write(json.dumps(payload,ensure_ascii=False))
+                # --- squads.json: every club's full roster + career goals (feeds squadgoals.html) ---
+                c2=db()
+                sq=[]
+                for r in c2.execute("""SELECT player,club,country,division,goals,shirt,age
+                                       FROM players
+                                       WHERE TRIM(COALESCE(club,''))<>'' AND TRIM(COALESCE(player,''))<>''
+                                       ORDER BY club, goals DESC, player"""):
+                    sq.append({"player":_sq_clean(r["player"]),"club":_sq_clean(r["club"]),
+                               "league":_sq_clean(r["division"]) or "","country":_sq_clean(r["country"]) or "",
+                               "goals":int(r["goals"] or 0),"shirt":_sq_clean(r["shirt"]) or "","age":_sq_clean(r["age"]) or ""})
+                c2.close()
+                open(SQUADS_JSON,"w").write(json.dumps(
+                    {"generated":payload["generated"],"count":len(sq),"players":sq},
+                    ensure_ascii=False,separators=(",",":")))
                 published="saved locally"
                 try:
                     def git(*a): return subprocess.run(["git","-C",REPO,*a],capture_output=True,text=True,timeout=90)
-                    git("add","historical_scorers.json")
+                    git("add","historical_scorers.json","squads.json","squadgoals.html")
                     stamp=datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
-                    cm=git("commit","-m",f"auto: squads scorers update {stamp}")
+                    cm=git("commit","-m",f"auto: squads data + scorers update {stamp}")
                     blob=((cm.stdout or '')+(cm.stderr or '')).lower()
                     if cm.returncode!=0 and "nothing to commit" in blob:
                         published="no changes since last publish"
