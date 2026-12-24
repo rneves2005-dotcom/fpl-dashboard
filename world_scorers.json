@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23T11:40:01Z",
+ "generated": "2026-12-24T11:50:18Z",
  "metric": "league goals only",
  "count": 625,
  "leagues": [
@@ -7597,7 +7597,7 @@
   },
   {
    "shirt": "9",
-   "player": "Adrián Nahuel Martínez",
+   "player": "Adrián Martínez",
    "playerId": "3038",
    "club": "Racing Club",
    "league": "Liga Profesional",
@@ -7606,7 +7606,7 @@
    "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
    "nationality": "Argentina",
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
-   "pos": "D",
+   "pos": "F",
    "goals": 4,
    "rank": 497
   },
