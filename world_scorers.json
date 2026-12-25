@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T11:50:18Z",
+ "generated": "2026-12-25T11:45:16Z",
  "metric": "league goals only",
  "count": 625,
  "leagues": [
@@ -7711,7 +7711,7 @@
    "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aut.png",
    "nationality": "Poland",
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/pol.png",
-   "pos": "M",
+   "pos": "F",
    "goals": 4,
    "rank": 504
   },
