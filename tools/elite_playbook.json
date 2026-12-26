@@ -1,114 +1,104 @@
 {
- "generated": "2026-11-28 21:47 UTC",
- "gw": 12,
+ "generated": "2026-12-26 16:12 UTC",
+ "gw": 17,
  "n": 27,
  "nH": 17,
  "nS": 10,
  "discipline": {
   "HoF": {
    "n": 17,
-   "avg_hits": 0.7,
-   "zero_hit": 14,
-   "avg_bench": 111
+   "avg_hits": 0.9,
+   "zero_hit": 13,
+   "avg_bench": 151
   },
   "S10": {
    "n": 10,
    "avg_hits": 3.6,
    "zero_hit": 4,
-   "avg_bench": 113
+   "avg_bench": 166
   },
   "all": {
    "n": 27,
-   "avg_hits": 1.8,
-   "zero_hit": 18,
-   "avg_bench": 112
+   "avg_hits": 1.9,
+   "zero_hit": 17,
+   "avg_bench": 157
   }
  },
  "captaincy": [
   {
-   "name": "De Cuyper",
-   "team": "BHA",
-   "n": 7
-  },
-  {
-   "name": "Calvert-Lewin",
-   "team": "LEE",
-   "n": 6
-  },
-  {
-   "name": "N.Jackson",
-   "team": "AVL",
-   "n": 4
-  },
-  {
-   "name": "Isak",
-   "team": "LIV",
-   "n": 3
-  },
-  {
    "name": "Haaland",
    "team": "MCI",
+   "n": 22
+  },
+  {
+   "name": "B.Fernandes",
+   "team": "MUN",
    "n": 2
   },
   {
-   "name": "Gibbs-White",
-   "team": "NFO",
+   "name": "Thiago",
+   "team": "BRE",
+   "n": 2
+  },
+  {
+   "name": "Rogers",
+   "team": "CHE",
    "n": 1
   }
  ],
  "divergence": {
   "edge": {
-   "name": "Isak",
-   "team": "LIV",
-   "hof": 7,
+   "name": "Barry",
+   "team": "EVE",
+   "hof": 6,
    "s10": 1
   },
   "crowded": [
    {
-    "name": "Tavernier",
-    "team": "BOU",
-    "hof": 8,
-    "s10": 9,
+    "name": "Thiago",
+    "team": "BRE",
+    "hof": 7,
+    "s10": 8,
     "nH": 17,
     "nS": 10
    },
    {
-    "name": "Kinsky",
-    "team": "TOT",
-    "hof": 9,
-    "s10": 9,
-    "nH": 17,
-    "nS": 10
-   },
-   {
-    "name": "Calvert-Lewin",
-    "team": "LEE",
-    "hof": 4,
-    "s10": 6,
-    "nH": 17,
-    "nS": 10
-   },
-   {
-    "name": "Davis",
-    "team": "IPS",
-    "hof": 2,
+    "name": "O.Dango",
+    "team": "BRE",
+    "hof": 1,
     "s10": 4,
     "nH": 17,
     "nS": 10
    },
    {
-    "name": "Wirtz",
-    "team": "LIV",
-    "hof": 4,
-    "s10": 5,
+    "name": "Kayode",
+    "team": "BRE",
+    "hof": 0,
+    "s10": 3,
     "nH": 17,
     "nS": 10
    },
    {
-    "name": "Evanilson",
-    "team": "BOU",
-    "hof": 1,
-    "s10": 3,
+    "name": "Barnes",
+    "team": "NEW",
+    "hof": 3,
+    "s10": 4,
+    "nH": 17,
+    "nS": 10
+   },
+   {
+    "name": "Rogers",
+    "team": "CHE",
+    "hof": 10,
+    "s10": 8,
+    "nH": 17,
+    "nS": 10
+   },
+   {
+    "name": "Branthwaite",
+    "team": "EVE",
+    "hof": 0,
+    "s10": 2,
     "nH": 17,
     "nS": 10
    }
@@ -121,77 +111,114 @@
    "n": 26
   },
   {
+   "name": "De Cuyper",
+   "team": "BHA",
+   "n": 25
+  },
+  {
    "name": "Gro\u00df",
    "team": "BHA",
    "n": 25
   },
   {
-   "name": "N.Jackson",
-   "team": "AVL",
-   "n": 25
-  },
-  {
-   "name": "De Cuyper",
-   "team": "BHA",
-   "n": 22
+   "name": "Wirtz",
+   "team": "LIV",
+   "n": 20
   },
   {
    "name": "Rogers",
    "team": "CHE",
-   "n": 22
-  },
-  {
-   "name": "Palmer",
-   "team": "CHE",
-   "n": 19
-  },
-  {
-   "name": "Calafiori",
-   "team": "ARS",
    "n": 18
-  },
-  {
-   "name": "Kinsky",
-   "team": "TOT",
-   "n": 18
-  },
-  {
-   "name": "Tavernier",
-   "team": "BOU",
-   "n": 17
-  },
-  {
-   "name": "Van Hecke",
-   "team": "TOT",
-   "n": 16
   },
   {
    "name": "Raya",
    "team": "ARS",
-   "n": 14
+   "n": 16
   },
   {
    "name": "Muharemovi\u0107",
    "team": "LEE",
+   "n": 16
+  },
+  {
+   "name": "Thiago",
+   "team": "BRE",
+   "n": 15
+  },
+  {
+   "name": "Kinsky",
+   "team": "TOT",
+   "n": 14
+  },
+  {
+   "name": "Gibbs-White",
+   "team": "NFO",
    "n": 13
+  },
+  {
+   "name": "Calvert-Lewin",
+   "team": "LEE",
+   "n": 12
+  },
+  {
+   "name": "Gabriel",
+   "team": "ARS",
+   "n": 10
   }
  ],
  "clusters": {
   "buys": [
    {
-    "name": "Wirtz",
-    "team": "LIV",
+    "name": "Thiago",
+    "team": "BRE",
+    "n": 12
+   },
+   {
+    "name": "Jo\u00e3o Pedro",
+    "team": "CHE",
     "n": 7
    },
    {
-    "name": "Muharemovi\u0107",
-    "team": "LEE",
+    "name": "Rogers",
+    "team": "CHE",
+    "n": 4
+   },
+   {
+    "name": "O.Dango",
+    "team": "BRE",
+    "n": 4
+   },
+   {
+    "name": "Gabriel",
+    "team": "ARS",
+    "n": 4
+   },
+   {
+    "name": "Jacquet",
+    "team": "LIV",
+    "n": 3
+   }
+  ],
+  "sells": [
+   {
+    "name": "Tavernier",
+    "team": "BOU",
+    "n": 13
+   },
+   {
+    "name": "N.Jackson",
+    "team": "AVL",
+    "n": 11
+   },
+   {
+    "name": "Evanilson",
+    "team": "BOU",
     "n": 6
    },
    {
-    "name": "Kinsky",
-    "team": "TOT",
-    "n": 5
+    "name": "Calafiori",
+    "team": "ARS",
+    "n": 6
    },
    {
     "name": "Calvert-Lewin",
@@ -199,79 +226,37 @@
     "n": 4
    },
    {
-    "name": "Virgil",
+    "name": "Isak",
     "team": "LIV",
     "n": 3
-   },
-   {
-    "name": "Van Hecke",
-    "team": "TOT",
-    "n": 2
-   }
-  ],
-  "sells": [
-   {
-    "name": "Calafiori",
-    "team": "ARS",
-    "n": 5
-   },
-   {
-    "name": "Dubravka",
-    "team": "TOT",
-    "n": 4
-   },
-   {
-    "name": "Palmer",
-    "team": "CHE",
-    "n": 3
-   },
-   {
-    "name": "Barry",
-    "team": "EVE",
-    "n": 3
-   },
-   {
-    "name": "Cherki",
-    "team": "MCI",
-    "n": 3
-   },
-   {
-    "name": "Schade",
-    "team": "BRE",
-    "n": 2
    }
   ]
  },
- "holding_fire": 23,
+ "holding_fire": 14,
  "positional": [
   {
    "line": "GK",
    "shape": "1 + rotation bench",
    "sweet": "Budget glue (Kinsky) or pay up for a premium #1",
-   "spend": 5.2,
+   "spend": 5.7,
    "top": [
-    {
-     "name": "Kinsky",
-     "team": "TOT",
-     "n": 11
-    },
     {
      "name": "Raya",
      "team": "ARS",
-     "n": 10
+     "n": 16
     },
     {
      "name": "Verbruggen",
      "team": "BHA",
-     "n": 5
+     "n": 7
+    },
+    {
+     "name": "Kinsky",
+     "team": "TOT",
+     "n": 2
     }
    ],
-   "edge": {
-    "name": "Raya",
-    "team": "ARS",
-    "hof": 8,
-    "s10": 2
-   },
+   "edge": null,
    "nH": 17,
    "nS": 10
   },
@@ -279,29 +264,29 @@
    "line": "DEF",
    "shape": "3 at the back",
    "sweet": "Attacking full-back + a cheap DefCon monster",
-   "spend": 18.0,
+   "spend": 17.5,
    "top": [
     {
      "name": "De Cuyper",
      "team": "BHA",
-     "n": 22
+     "n": 25
     },
     {
-     "name": "Van Hecke",
-     "team": "TOT",
-     "n": 16
+     "name": "Gabriel",
+     "team": "ARS",
+     "n": 10
     },
     {
-     "name": "Muharemovi\u0107",
-     "team": "LEE",
-     "n": 13
+     "name": "Jacquet",
+     "team": "LIV",
+     "n": 9
     }
    ],
    "edge": {
     "name": "Vuskovic",
     "team": "BHA",
     "hof": 7,
-    "s10": 0
+    "s10": 1
    },
    "nH": 17,
    "nS": 10
@@ -310,20 +295,20 @@
    "line": "MID",
    "shape": "4 across the middle",
    "sweet": "Mid-price do-it-all (goals + pens + DefCon)",
-   "spend": 30.5,
+   "spend": 32.5,
    "top": [
     {
      "name": "Gro\u00df",
      "team": "BHA",
-     "n": 25
+     "n": 24
+    },
+    {
+     "name": "Wirtz",
+     "team": "LIV",
+     "n": 20
     },
     {
      "name": "Rogers",
-     "team": "CHE",
-     "n": 21
-    },
-    {
-     "name": "Palmer",
      "team": "CHE",
      "n": 18
     }
@@ -331,8 +316,8 @@
    "edge": {
     "name": "Gibbs-White",
     "team": "NFO",
-    "hof": 5,
-    "s10": 0
+    "hof": 12,
+    "s10": 1
    },
    "nH": 17,
    "nS": 10
@@ -341,28 +326,28 @@
    "line": "FWD",
    "shape": "3 up top",
    "sweet": "Haaland anchor + two mid-price strikers",
-   "spend": 27.7,
+   "spend": 27.6,
    "top": [
     {
      "name": "Haaland",
      "team": "MCI",
-     "n": 25
+     "n": 26
     },
     {
-     "name": "N.Jackson",
-     "team": "AVL",
-     "n": 25
+     "name": "Thiago",
+     "team": "BRE",
+     "n": 15
     },
     {
      "name": "Calvert-Lewin",
      "team": "LEE",
-     "n": 10
+     "n": 8
     }
    ],
    "edge": {
-    "name": "Isak",
-    "team": "LIV",
-    "hof": 7,
+    "name": "Barry",
+    "team": "EVE",
+    "hof": 6,
     "s10": 1
    },
    "nH": 17,
@@ -373,54 +358,53 @@
   {
    "name": "Gavin Butler",
    "group": "HoF",
-   "or": 1952,
-   "pts": 809,
+   "or": 1111,
+   "pts": 1122,
    "hits": 0,
-   "rolls": 7,
+   "rolls": 10,
    "wc": "GW4",
-   "template": 10,
-   "diffs": [
-    "Gibbs-White"
-   ],
-   "style": "Template-safe",
-   "captain": "De Cuyper",
-   "formation": "3-5-2"
+   "template": 8,
+   "diffs": [],
+   "style": "Differential",
+   "captain": "Haaland",
+   "formation": "3-4-3"
   },
   {
    "name": "Martim Camara",
    "group": "S10",
-   "or": 5886,
-   "pts": 797,
+   "or": 3079,
+   "pts": 1109,
    "hits": 0,
-   "rolls": 7,
+   "rolls": 9,
    "wc": "GW4",
-   "template": 10,
+   "template": 9,
    "diffs": [],
    "style": "Template-safe",
-   "captain": "Calvert-Lewin",
+   "captain": "Haaland",
    "formation": "3-4-3"
   },
   {
    "name": "Ole Martin Stabbetorp",
    "group": "HoF",
-   "or": 11358,
-   "pts": 789,
+   "or": 4220,
+   "pts": 1105,
    "hits": 0,
-   "rolls": 7,
+   "rolls": 10,
    "wc": "GW9",
-   "template": 8,
+   "template": 7,
    "diffs": [
-    "Silva"
+    "Virgil",
+    "Isak"
    ],
    "style": "Differential",
-   "captain": "De Cuyper",
-   "formation": "5-2-3"
+   "captain": "Haaland",
+   "formation": "3-4-3"
   }
  ],
  "rulebook": [
   {
    "rule": "Never take a hit",
-   "detail": "HoF avg 0.7 hit-pts vs your league's 3.6. 18/27 took ZERO all season. Bank transfers, strike with two."
+   "detail": "HoF avg 0.9 hit-pts vs your league's 3.6. 17/27 took ZERO all season. Bank transfers, strike with two."
   },
   {
    "rule": "Exit dying teams early \u2014 on process, not after the collapse",
