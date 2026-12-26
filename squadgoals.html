@@ -47,6 +47,18 @@ body{background:var(--bg); color:var(--ink); font-family:"Barlow",system-ui,-app
 .controls select{font:inherit; font-size:14px; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:9px; padding:8px 10px; max-width:220px}
 .swap{border:1px solid var(--line); background:var(--surface); color:var(--ink-2); border-radius:9px; width:36px; height:36px; cursor:pointer; font-size:15px}
 .swap:hover{color:var(--accent); border-color:var(--accent)}
+.ctl-right{margin-left:auto; display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap}
+.rfr{display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--surface); color:var(--ink-2); border-radius:9px; height:36px; padding:0 13px; cursor:pointer; font:inherit; font-size:13px; font-weight:600; white-space:nowrap}
+.rfr:hover{color:var(--accent); border-color:var(--accent)}
+.rfr[disabled]{opacity:.55; cursor:default}
+.rfr .ri{font-size:15px; line-height:1}
+.rfr.busy .ri{animation:spin .7s linear infinite}
+.rfr.ghost{color:var(--ink-3)}
+.rfr.ghost:hover{color:var(--live); border-color:var(--live)}
+.updated{font-size:11px; color:var(--ink-3); font-weight:600; white-space:nowrap; align-self:center}
+#toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(18px); background:var(--ink); color:var(--surface); font-size:13px; font-weight:600; padding:9px 16px; border-radius:999px; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:opacity .2s,transform .2s; z-index:50; max-width:90vw}
+#toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--live); color:#fff}
 
 .track{display:grid; grid-template-columns:1fr 1fr 0.9fr; gap:16px; padding-bottom:50px}
 @media (max-width:980px){ .track{grid-template-columns:1fr 1fr} #leaguePanel{grid-column:1/-1} }
@@ -119,6 +131,11 @@ body{background:var(--bg); color:var(--ink); font-family:"Barlow",system-ui,-app
     <span><label>Home</label><select id="homeSel"></select></span>
     <button class="swap" id="swapBtn" title="Swap home / away">⇄</button>
     <span><label>Away</label><select id="awaySel"></select></span>
+    <span class="ctl-right">
+      <span class="updated" id="updated"></span>
+      <button class="rfr ghost" id="resetBtn" title="Clear league, clubs, shirt filters and sort — back to a clean slate"><span class="ri">⟲</span> Reset</button>
+      <button class="rfr" id="refreshBtn" title="Pull the latest published data — keeps your league, clubs, shirt filters and sort"><span class="ri">↻</span> Refresh</button>
+    </span>
   </div>
 
   <div class="track">
@@ -129,6 +146,7 @@ body{background:var(--bg); color:var(--ink); font-family:"Barlow",system-ui,-app
 
   <div class="foot">Data: your squads database · career league goals · <span id="stamp"></span></div>
 </div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
@@ -138,25 +156,33 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",
 let DATA=null, byClub={}, leagues={}, clubList=[];
 const SV={ get:(k,d)=>{try{return localStorage.getItem("hs_"+k)??d}catch(e){return d}},
            set:(k,v)=>{try{localStorage.setItem("hs_"+k,v)}catch(e){}} };
+function svArr(k){ try{ const v=JSON.parse(SV.get(k,"[]")); return Array.isArray(v)?v.map(String):[]; }catch(e){ return []; } }
+function saveFilter(side){ SV.set("f"+side, JSON.stringify([...state.filter[side]])); }
 function natDir(by){ return by==='shirt'?1:-1; }  // shirt defaults ascending (1 first); goals descending (most first)
 const state={
   league:SV.get("league",""), home:SV.get("home",""), away:SV.get("away",""),
   sort:{home:SV.get("sort",'goals'), away:SV.get("sort",'goals')},
   dir:{home:natDir(SV.get("sort",'goals')), away:natDir(SV.get("sort",'goals'))},
-  filter:{home:new Set(), away:new Set()}
+  filter:{home:new Set(svArr("fhome")), away:new Set(svArr("faway"))}  // persisted so a reload keeps them
 };
+let toastT;
+function toast(msg, err){
+  const el=$("#toast"); if(!el) return;
+  el.textContent=msg; el.classList.toggle("err",!!err); el.classList.add("show");
+  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"), err?4500:2400);
+}
 
 function mode(obj){ let best="",n=-1; for(const k in obj){ if(obj[k]>n){n=obj[k];best=k;} } return best; }
 
-async function load(){
-  try{
-    const r=await fetch("squads.json",{cache:"no-cache"});  // revalidate each load so a fresh Publish shows up (304 when unchanged)
-    if(!r.ok) throw new Error("HTTP "+r.status);
-    DATA=await r.json();
-  }catch(e){
-    $("#homePanel").innerHTML='<div class="empty">Could not load squads.json ('+esc(e.message)+'). Publish from the Squads Editor first.</div>';
-    return;
-  }
+async function fetchData(bust){
+  // bust=true (manual Refresh) adds a cache-buster so we always get the newest publish, even past a stale CDN edge
+  const url="squads.json"+(bust?("?t="+Date.now()):"");
+  const r=await fetch(url,{cache:"no-cache"});  // revalidate each load so a fresh Publish shows up (304 when unchanged)
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  DATA=await r.json();
+}
+function rebuildIndexes(){
+  byClub={}; leagues={}; clubList=[];   // reset first so a refresh never double-counts
   for(const p of DATA.players){
     const cl=p.club; if(!cl) continue;
     if(!byClub[cl]) byClub[cl]={lgc:{}, coc:{}, players:[]};
@@ -172,15 +198,39 @@ async function load(){
     const key=o.lg||"— (no league)";
     (leagues[key]=leagues[key]||[]).push(cl);
   }
-  if(DATA.generated) $("#stamp").textContent="updated "+DATA.generated.replace("T"," ");
-  buildLeagueSel();
-  // validate saved selections
+  if(DATA.generated){ const t=DATA.generated.replace("T"," ");
+    $("#stamp").textContent="updated "+t; $("#updated").textContent="data "+t; }
+}
+function validateSelections(){   // drop a saved league/club that no longer exists after a data change
   if(state.league && !(state.league in leagues)) state.league="";
   if(state.home && !byClub[state.home]) state.home="";
   if(state.away && !byClub[state.away]) state.away="";
-  buildClubSels();
-  wire();
-  renderAll();
+}
+// Rebuild the pickers + panels from the current DATA, keeping every selection in `state` untouched.
+function rerenderFromData(){ validateSelections(); buildLeagueSel(); buildClubSels(); renderAll(); }
+
+async function load(){
+  try{ await fetchData(false); }
+  catch(e){
+    $("#homePanel").innerHTML='<div class="empty">Could not load squads.json ('+esc(e.message)+'). Publish from the Squads Editor first.</div>';
+    return;
+  }
+  rebuildIndexes();
+  rerenderFromData();
+  wire();   // attach handlers once; selects/.track elements persist across refreshes, so handlers survive
+}
+
+async function refresh(){
+  const btn=$("#refreshBtn"); if(btn.disabled) return;
+  btn.disabled=true; btn.classList.add("busy");
+  const before=DATA && DATA.generated;
+  try{ await fetchData(true); }
+  catch(e){ toast("Refresh failed: "+e.message, true); btn.disabled=false; btn.classList.remove("busy"); return; }
+  rebuildIndexes();
+  rerenderFromData();   // selections (league, clubs, shirt filters, sort) all stay — nothing is cleared
+  btn.disabled=false; btn.classList.remove("busy");
+  const after=DATA.generated;
+  toast(after && after!==before ? "Updated — "+after.replace("T"," ") : "Already up to date");
 }
 
 function buildLeagueSel(){
@@ -293,23 +343,39 @@ function renderLeague(){
 
 function renderAll(){ renderClub("home"); renderClub("away"); renderLeague(); }
 
+function resetAll(){   // full clean slate: league, clubs, shirt filters, sort — and wipe the saved copies
+  state.league=""; SV.set("league","");
+  state.home="";   SV.set("home","");
+  state.away="";   SV.set("away","");
+  state.sort.home=state.sort.away="goals"; SV.set("sort","goals");
+  state.dir.home=state.dir.away=natDir("goals");
+  state.filter.home.clear(); state.filter.away.clear(); saveFilter("home"); saveFilter("away");
+  rerenderFromData();
+  toast("Selections reset");
+}
+
 function wire(){
   $("#leagueSel").onchange=e=>{ state.league=e.target.value; SV.set("league",state.league);
     buildClubSels(); renderAll(); };
-  $("#homeSel").onchange=e=>{ state.home=e.target.value; SV.set("home",state.home); state.filter.home.clear(); renderClub("home"); renderLeague(); };
-  $("#awaySel").onchange=e=>{ state.away=e.target.value; SV.set("away",state.away); state.filter.away.clear(); renderClub("away"); renderLeague(); };
+  $("#homeSel").onchange=e=>{ state.home=e.target.value; SV.set("home",state.home);
+    state.filter.home.clear(); saveFilter("home"); renderClub("home"); renderLeague(); };
+  $("#awaySel").onchange=e=>{ state.away=e.target.value; SV.set("away",state.away);
+    state.filter.away.clear(); saveFilter("away"); renderClub("away"); renderLeague(); };
   $("#swapBtn").onclick=()=>{ const h=state.home; state.home=state.away; state.away=h;
     SV.set("home",state.home); SV.set("away",state.away);
     $("#homeSel").value=state.home; $("#awaySel").value=state.away;
     const f=state.filter.home; state.filter.home=state.filter.away; state.filter.away=f;
+    saveFilter("home"); saveFilter("away");
     renderClub("home"); renderClub("away"); renderLeague(); };
+  $("#refreshBtn").onclick=refresh;
+  $("#resetBtn").onclick=resetAll;
   // delegated clicks: shirt filter, sort headers, clear
   document.querySelector(".track").addEventListener("click",ev=>{
     const sh=ev.target.closest(".shirt");
     if(sh){ const side=sh.parentElement.dataset.side, s=sh.dataset.shirt;
-      const set=state.filter[side]; set.has(s)?set.delete(s):set.add(s); renderClub(side); return; }
+      const set=state.filter[side]; set.has(s)?set.delete(s):set.add(s); saveFilter(side); renderClub(side); return; }
     const cl=ev.target.closest("[data-clear]");
-    if(cl){ state.filter[cl.dataset.clear].clear(); renderClub(cl.dataset.clear); return; }
+    if(cl){ const side=cl.dataset.clear; state.filter[side].clear(); saveFilter(side); renderClub(side); return; }
     const th=ev.target.closest("[data-sort]");
     if(th){ const [side,by]=th.dataset.sort.split(":");
       if(state.sort[side]===by) state.dir[side]*=-1; else { state.sort[side]=by; state.dir[side]=natDir(by); }
