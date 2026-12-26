@@ -1678,15 +1678,20 @@ function renderHero() {
     ? 'GW rank ' + ed.summary_event_rank.toLocaleString()
     : 'Points this GW';
 
-  // Total points (live total)
-  const totalPts = (ed.summary_overall_points || 0) + gwPts;
+  // Previous finished GW — basis for BOTH the live total and the rank delta.
+  const pastGWs = STATE.history.current || [];
+  const prevFinishedGW = pastGWs.filter(g => g.event < STATE.currentGW).pop();
+
+  // Total points (live total). NOTE: ed.summary_overall_points is already LIVE
+  // (it includes this GW's points), so adding gwPts to it double-counts. Base the
+  // live total on the last finished GW's cumulative total, then add our live GW once.
+  const baseTotal = prevFinishedGW ? prevFinishedGW.total_points
+                                   : Math.max(0, (ed.summary_overall_points || 0) - gwPts);
+  const totalPts = baseTotal + gwPts;
   document.getElementById('stat-total').textContent = totalPts;
 
   // Live rank + rank change (from history)
   const liveRank = ed.summary_overall_rank;
-  const pastGWs = STATE.history.current || [];
-  // Previous GW rank = last FINISHED GW rank (i.e. rank after GW32, since GW33 is in play)
-  const prevFinishedGW = pastGWs.filter(g => g.event < STATE.currentGW).pop();
   const lastGWRank = prevFinishedGW ? prevFinishedGW.overall_rank : null;
 
   const liveRankEl = document.getElementById('stat-live-rank');
