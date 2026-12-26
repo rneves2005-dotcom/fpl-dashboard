@@ -8,7 +8,7 @@ sort by Goals or Club/Shirt, and Export the ranked data to the dashboard.
 Run:   python3 tools/squads_editor.py
 Then open http://127.0.0.1:8799  in your browser.
 """
-import json, sqlite3, http.server, socketserver, urllib.parse, os, webbrowser, threading
+import json, sqlite3, http.server, socketserver, urllib.parse, os, webbrowser, threading, datetime
 
 DB  = os.environ.get("SQUADS_DB", os.path.expanduser("~/Library/CloudStorage/OneDrive-Personal/Claude/DB/squads.db"))
 REPO= os.environ.get("SQUADS_REPO", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -22,6 +22,20 @@ def _sq_clean(v):
 
 def db():
     c = sqlite3.connect(DB); c.row_factory = sqlite3.Row; return c
+
+_SCHEMA_OK = False
+def ensure_schema(c):
+    """Self-healing: add the per-row 'updated_at' edit-stamp column if a
+    (re-seeded) DB lacks it. Runs the PRAGMA once per process."""
+    global _SCHEMA_OK
+    if _SCHEMA_OK: return
+    try:
+        cols = [r[1] for r in c.execute("PRAGMA table_info(players)")]
+        if "updated_at" not in cols:
+            c.execute("ALTER TABLE players ADD COLUMN updated_at TEXT"); c.commit()
+    except Exception:
+        pass
+    _SCHEMA_OK = True
 
 PAGE = r"""<!doctype html><html><head><meta charset="utf-8">
 <title>Squads DB Editor</title>
@@ -53,6 +67,7 @@ PAGE = r"""<!doctype html><html><head><meta charset="utf-8">
   td input,td select{width:100%;padding:5px 6px}
   td.num input{width:70px;text-align:right}
   td.rk{color:var(--acc);font:700 13px 'Oswald';width:44px}
+  td.ed{color:var(--mut);font-size:12px;white-space:nowrap;text-align:center}
   .b-save{padding:5px 9px;border-color:var(--grn);color:#9be3ab}
   .b-del{padding:5px 9px;border-color:var(--red);color:#f3a7a3}
   tr.dirty td{background:#1a1f14}
@@ -66,7 +81,7 @@ PAGE = r"""<!doctype html><html><head><meta charset="utf-8">
   <select id="fdiv"><option value="">All Leagues</option></select>
   <select id="fcty"><option value="">All Countries</option></select>
   <input id="fclub" list="clubfilter" placeholder="All Clubs" style="width:150px">
-  <select id="sortby"><option value="goals">Sort ▸ Goals</option><option value="club">Sort ▸ Club / Shirt</option><option value="blanks">Sort ▸ Blanks on top</option></select>
+  <select id="sortby"><option value="goals">Sort ▸ Goals</option><option value="club">Sort ▸ Club / Shirt</option><option value="recent">Sort ▸ Recently edited</option><option value="blanks">Sort ▸ Blanks on top</option></select>
   <button class="b-add" onclick="addRow()">＋ Add Player</button>
   <button class="b-saveall" onclick="saveAll()">💾 Save All</button>
   <button class="b-reset" onclick="resetView()" title="Clear filters & show blank rows on top to add players">↺ Reset</button>
@@ -86,7 +101,7 @@ PAGE = r"""<!doctype html><html><head><meta charset="utf-8">
 <table><thead><tr>
   <th>#</th><th style="width:52px">Shirt</th><th style="min-width:160px">Player</th><th style="min-width:150px">Club</th>
   <th style="width:150px">Country</th><th style="width:170px">League</th>
-  <th style="width:80px">Goals</th><th style="width:70px">Games</th><th style="width:60px">Age</th><th style="width:120px"></th>
+  <th style="width:80px">Goals</th><th style="width:70px">Games</th><th style="width:60px">Age</th><th style="width:76px" title="Date this row was last edited">Edited</th><th style="width:120px"></th>
 </tr></thead><tbody id="rows"></tbody></table>
 </div>
 <div id="toast"></div>
@@ -112,6 +127,7 @@ async function refreshClubs(){
   $('#clubfilter').innerHTML=clubs.map(c=>`<option value="${esc(c)}">`).join('');
 }
 function esc(s){return (s==null?'':String(s)).replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+function fmtEdited(s){const m=String(s==null?'':s).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[2]}/${m[3]}/${m[1].slice(2)}`:'';}
 function opts(list,sel){return list.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('')}
 function registerClub(name){ // slot an auto-created club into the live Club dropdown (no reload needed)
   if(name && !LK.clubs.includes(name)){
@@ -137,6 +153,7 @@ function rowHtml(r){
    <td class="num"><input type="number" value="${r.goals??0}" data-f="goals"></td>
    <td class="num"><input type="number" value="${r.games??''}" data-f="games"></td>
    <td class="num"><input type="number" value="${r.age??''}" data-f="age"></td>
+   <td class="ed" title="${esc(r.updated_at||'')}">${fmtEdited(r.updated_at)}</td>
    <td><button class="b-save" onclick="save(this)">Save</button> <button class="b-del" onclick="del(this)">✕</button></td></tr>`;
 }
 function addRow(){
@@ -155,16 +172,23 @@ function updateDirty(){const n=unsaved();const b=document.querySelector('.b-save
 async function saveAll(){
   const dirty=[...document.querySelectorAll('tr.dirty')];
   if(!dirty.length){toast('Nothing to save');return;}
-  let ok=0,fail=0;
+  let ok=0,noname=0,err=0,lastErr='';
   for(const tr of dirty){
     const o={id:tr.dataset.id||null};tr.querySelectorAll('[data-f]').forEach(e=>o[e.dataset.f]=e.value);
-    if(!(o.player||'').trim()){fail++;continue;}
+    if(!(o.player||'').trim()){noname++;continue;}
     try{const r=await fetch('/api/save',{method:'POST',body:JSON.stringify(o)}).then(x=>x.json());
-      if(r.ok){tr.dataset.id=r.id;tr.classList.remove('dirty');if(r.newclub)registerClub(r.newclub);ok++;}else fail++;}catch(e){fail++;}
+      if(r.ok){tr.dataset.id=r.id;tr.classList.remove('dirty');if(r.newclub)registerClub(r.newclub);ok++;}
+      else{err++;lastErr=r.error||'save failed';}}catch(e){err++;lastErr=String(e);}
   }
   updateDirty();
-  if(!maybeResetAfterSave(`Saved ${ok} ✓ · ready for the next team`))
-    toast(`Saved ${ok}${fail?' · '+fail+' skipped (need a name)':''} ✓`, !fail);
+  const fail=noname+err;
+  if(fail){
+    const parts=[`Saved ${ok}`];
+    if(noname)parts.push(`${noname} skipped (need a name)`);
+    if(err)parts.push(`${err} failed: ${lastErr}`);
+    toast(parts.join(' · '), false);
+  } else if(!maybeResetAfterSave(`Saved ${ok} ✓ · ready for the next team`))
+    toast(`Saved ${ok} ✓`);
 }
 async function doReset(focusSel){
   $('#q').value='';$('#fdiv').value='';$('#fcty').value='';$('#fclub').value='';
@@ -278,11 +302,12 @@ class H(http.server.BaseHTTPRequestHandler):
             where=(" WHERE "+" AND ".join(w)) if w else ""
             if sort=="club":     order="club, CAST(shirt AS INTEGER), player"
             elif sort=="blanks": order="(player IS NULL OR TRIM(player)='') DESC, club, CAST(shirt AS INTEGER), player"
+            elif sort=="recent": order="(updated_at IS NULL), updated_at DESC, player"
             else:                order="goals DESC, player"
-            sql=f"""SELECT id,shirt,player,club,country,division,goals,games,age,
+            sql=f"""SELECT id,shirt,player,club,country,division,goals,games,age,updated_at,
                     RANK() OVER (ORDER BY goals DESC) rk FROM players {where}
                     ORDER BY {order} LIMIT ?"""
-            c=db();rows=[dict(r) for r in c.execute(sql,p+[lim])];c.close()
+            c=db();ensure_schema(c);rows=[dict(r) for r in c.execute(sql,p+[lim])];c.close()
             return self._send(200,json.dumps(rows))
         return self._send(404,"{}")
     def do_POST(self):
@@ -292,7 +317,8 @@ class H(http.server.BaseHTTPRequestHandler):
         u=urllib.parse.urlparse(self.path)
         try:
             if u.path=="/api/save":
-                c=db();cur=c.cursor()
+                c=db();ensure_schema(c);cur=c.cursor()
+                now=datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 def iv(x):
                     try:return int(float(x))
                     except:return None
@@ -300,14 +326,21 @@ class H(http.server.BaseHTTPRequestHandler):
                             player=body.get("player"),club=body.get("club") or None,
                             country=body.get("country") or None,division=body.get("division") or None,
                             goals=iv(body.get("goals")) or 0,games=iv(body.get("games")),age=iv(body.get("age")))
+                newtuple=(fields["shirt"],fields["player"],fields["club"],fields["country"],
+                          fields["division"],fields["goals"],fields["games"],fields["age"])
                 if body.get("id"):
-                    cur.execute("UPDATE players SET shirt=?,player=?,club=?,country=?,division=?,goals=?,games=?,age=? WHERE id=?",
-                        (fields["shirt"],fields["player"],fields["club"],fields["country"],fields["division"],fields["goals"],fields["games"],fields["age"],body["id"]))
+                    # Only bump the edit-stamp when the row's content actually changed,
+                    # so "Edited" stays a truthful last-change date (a no-op Save won't move it).
+                    old=cur.execute("SELECT shirt,player,club,country,division,goals,games,age FROM players WHERE id=?",
+                                    (body["id"],)).fetchone()
+                    if old is None or tuple(old)!=newtuple:
+                        cur.execute("UPDATE players SET shirt=?,player=?,club=?,country=?,division=?,goals=?,games=?,age=?,updated_at=? WHERE id=?",
+                            newtuple+(now,body["id"]))
                     nid=body["id"]
                 else:
                     nid=(cur.execute("SELECT COALESCE(MAX(id),0)+1 FROM players").fetchone()[0])
-                    cur.execute("INSERT INTO players(id,shirt,player,club,country,division,goals,games,age) VALUES(?,?,?,?,?,?,?,?,?)",
-                        (nid,fields["shirt"],fields["player"],fields["club"],fields["country"],fields["division"],fields["goals"],fields["games"],fields["age"]))
+                    cur.execute("INSERT INTO players(id,shirt,player,club,country,division,goals,games,age,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                        (nid,)+newtuple+(now,))
                 # Auto-register a brand-new club in the master Clubs lookup (clubs ONLY,
                 # per Rui — countries/divisions stay manual). Keeps the per-row Club
                 # dropdown + the Excel "Clubs" sheet in sync with new entries.
@@ -341,7 +374,7 @@ class H(http.server.BaseHTTPRequestHandler):
                       RANK() OVER (PARTITION BY country  ORDER BY goals DESC) rk_country
                     FROM players WHERE goals>0 ORDER BY goals DESC""")]
                 c.close()
-                import datetime, subprocess
+                import subprocess  # datetime is imported at module level
                 payload={"generated":datetime.datetime.now().isoformat(timespec="seconds"),
                          "metric":"historical career league goals","count":len(rows),"rows":rows}
                 open(EXPORT,"w",encoding="utf-8").write(json.dumps(payload,ensure_ascii=False))
