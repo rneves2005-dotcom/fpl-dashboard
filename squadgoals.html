@@ -153,6 +153,8 @@ body{background:var(--bg); color:var(--ink); font-family:"Barlow",system-ui,-app
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
+// Served by the Squads Editor on this Mac: data comes straight from the database and refreshes after every save.
+const LOCAL=location.hostname==="127.0.0.1" && location.pathname==="/squads";
 let DATA=null, byClub={}, leagues={}, clubList=[];
 const SV={ get:(k,d)=>{try{return localStorage.getItem("hs_"+k)??d}catch(e){return d}},
            set:(k,v)=>{try{localStorage.setItem("hs_"+k,v)}catch(e){}} };
@@ -206,8 +208,16 @@ function validateSelections(){   // drop a saved league/club that no longer exis
   if(state.home && !byClub[state.home]) state.home="";
   if(state.away && !byClub[state.away]) state.away="";
 }
+function pruneFilters(){   // forget selected shirts the club no longer has, so the "clear N" count matches the lit shirts
+  for(const side of ["home","away"]){
+    const o=byClub[state[side]], f=state.filter[side]; if(!o||!f.size) continue;
+    const have=new Set(o.players.map(p=>String(p.shirt)));
+    let cut=false; for(const s of [...f]) if(!have.has(s)){ f.delete(s); cut=true; }
+    if(cut) saveFilter(side);
+  }
+}
 // Rebuild the pickers + panels from the current DATA, keeping every selection in `state` untouched.
-function rerenderFromData(){ validateSelections(); buildLeagueSel(); buildClubSels(); renderAll(); }
+function rerenderFromData(){ validateSelections(); pruneFilters(); buildLeagueSel(); buildClubSels(); renderAll(); }
 
 async function load(){
   try{ await fetchData(false); }
@@ -218,6 +228,30 @@ async function load(){
   rebuildIndexes();
   rerenderFromData();
   wire();   // attach handlers once; selects/.track elements persist across refreshes, so handlers survive
+  if(LOCAL) goLocal();
+}
+
+function goLocal(){
+  document.title="Local Squads"; $(".tag").textContent="Historic Squads · Local";
+  $("#refreshBtn").title="Reads your database again. This also happens by itself after every save.";
+  const site="https://rneves2005-dotcom.github.io/fpl-dashboard/";
+  document.querySelectorAll(".navr a").forEach(a=>{ a.href=site+a.getAttribute("href"); a.target="_blank"; a.rel="noopener"; });
+  let seen=null, busy=false;
+  const check=async()=>{
+    if(busy) return; busy=true;
+    try{
+      const v=(await (await fetch("/api/version",{cache:"no-store"})).json()).v;
+      if(v && v!==seen){
+        const y=scrollY, tops=[...document.querySelectorAll(".sel")].map(e=>e.scrollTop), first=seen===null;
+        await fetchData(false); rebuildIndexes(); rerenderFromData(); seen=v;
+        document.querySelectorAll(".sel").forEach((e,i)=>{ e.scrollTop=tops[i]||0; }); scrollTo(0,y);
+        if(!first) toast("Updated from your last save");
+      }
+      $("#updated").style.opacity="";
+    }catch(e){ $("#updated").textContent="editor closed — not updating"; seen=seen&&"stale"; }
+    busy=false;
+  };
+  check(); setInterval(check,1000); document.addEventListener("visibilitychange",check); addEventListener("focus",check);
 }
 
 async function refresh(){

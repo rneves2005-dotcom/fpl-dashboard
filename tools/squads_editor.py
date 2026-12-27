@@ -4,17 +4,24 @@ Squads DB Editor — a zero-install, Access-style editor for squads.db.
 Pure stdlib (http.server + sqlite3). Edit players/goals in the browser,
 pick Club/Country/Division from dropdowns (no typos), Add/Delete rows,
 sort by Goals or Club/Shirt, and Export the ranked data to the dashboard.
+/squads is the local Squads page: same page as the online one, but read straight
+from the database and refreshed after every save. Publishing online stays manual.
 
 Run:   python3 tools/squads_editor.py
 Then open http://127.0.0.1:8799  in your browser.
 """
-import json, sqlite3, http.server, socketserver, urllib.parse, os, webbrowser, threading, datetime
+import json, sqlite3, http.server, socketserver, urllib.parse, os, re, webbrowser, threading, datetime
 
 DB  = os.environ.get("SQUADS_DB", os.path.expanduser("~/Library/CloudStorage/OneDrive-Personal/Claude/DB/squads.db"))
 REPO= os.environ.get("SQUADS_REPO", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EXPORT = os.path.join(REPO, "historical_scorers.json")
 SQUADS_JSON = os.path.join(REPO, "squads.json")   # per-club roster+goals feed for squadgoals.html
-PORT= 8799
+SQUADS_PAGE = os.path.join(REPO, "squadgoals.html")  # served locally at /squads
+BACKUPS = os.environ.get("SQUADS_BACKUPS", os.path.expanduser("~/Squads_Backups"))  # outside OneDrive on purpose
+PORT= int(os.environ.get("SQUADS_PORT", "8799"))
+_WRITE = threading.Lock()    # one database write at a time (the server is threaded)
+_PUBLISH = threading.Lock()  # one publish at a time
+_BACKUP = threading.Lock()
 
 def _sq_clean(v):
     if not isinstance(v, str): return v
@@ -22,6 +29,74 @@ def _sq_clean(v):
 
 def db():
     c = sqlite3.connect(DB); c.row_factory = sqlite3.Row; return c
+
+def log_error(msg):
+    try: open("/tmp/squads_editor_error.log","a",encoding="utf-8").write(msg+"\n")
+    except Exception: pass
+
+def db_version():
+    """Changes whenever the database file changes, so open pages know when to refresh."""
+    st=os.stat(DB); return f"{st.st_mtime_ns}-{st.st_size}"
+
+def squads_payload(generated=None):
+    """Every club's full roster + career goals (feeds squadgoals.html, online and local)."""
+    def _as_int(v):
+        try: return int(float(v))
+        except (TypeError, ValueError): return 0
+    if generated is None:
+        generated=datetime.datetime.fromtimestamp(os.stat(DB).st_mtime).isoformat(timespec="seconds")
+    c=db(); sq=[]
+    try:
+        for r in c.execute("""SELECT player,club,country,division,goals,shirt,age
+                               FROM players
+                               WHERE TRIM(COALESCE(club,''))<>'' AND TRIM(COALESCE(player,''))<>''
+                               ORDER BY club, goals DESC, player"""):
+            sq.append({"player":_sq_clean(r["player"]),"club":_sq_clean(r["club"]),
+                       "league":_sq_clean(r["division"]) or "","country":_sq_clean(r["country"]) or "",
+                       "goals":_as_int(r["goals"]),"shirt":_sq_clean(r["shirt"]) or "","age":_sq_clean(r["age"]) or ""})
+    finally: c.close()
+    return json.dumps({"generated":generated,"count":len(sq),"players":sq},ensure_ascii=False,separators=(",",":"))
+
+_BK_RE = re.compile(r"^squads-(\d{8})-\d{6}\.db$")
+def list_backups():
+    try: return sorted(f for f in os.listdir(BACKUPS) if _BK_RE.match(f))
+    except OSError: return []
+
+def backup_db():
+    """Copy the database to BACKUPS if it changed since the last copy. Keeps the newest 30,
+    plus the last copy of each of the 60 most recent days. Returns '' if fine, else the error."""
+    with _BACKUP:
+        tmp=None
+        try:
+            os.makedirs(BACKUPS,exist_ok=True)
+            have=list_backups(); m=os.stat(DB).st_mtime_ns   # a copy carries the time of the data it holds
+            if have and os.stat(os.path.join(BACKUPS,have[-1])).st_mtime_ns>=m: return ""
+            name=datetime.datetime.now().strftime("squads-%Y%m%d-%H%M%S.db"); tmp=os.path.join(BACKUPS,name+".part")
+            src=sqlite3.connect(DB); dst=sqlite3.connect(tmp)
+            try:
+                src.backup(dst)
+                ok=dst.execute("PRAGMA quick_check").fetchone()[0]
+            finally: dst.close(); src.close()
+            if ok!="ok": raise RuntimeError("copy failed its check: "+str(ok)[:80])
+            os.utime(tmp,ns=(m,m)); os.replace(tmp,os.path.join(BACKUPS,name))
+            have=list_backups(); daily={}
+            for f in have: daily[_BK_RE.match(f).group(1)]=f      # last copy of each day wins
+            keep=set(have[-30:])|{daily[d] for d in sorted(daily)[-60:]}
+            for f in have:
+                if f not in keep: os.remove(os.path.join(BACKUPS,f))
+            return ""
+        except Exception as e:
+            log_error("backup failed: "+repr(e))
+            try:
+                if tmp and os.path.exists(tmp): os.remove(tmp)
+            except OSError: pass
+            return str(e) or type(e).__name__
+
+def backup_status():
+    have=list_backups()
+    if not have: return "no backup yet"
+    d=datetime.datetime.strptime(have[-1],"squads-%Y%m%d-%H%M%S.db")
+    return f"last backup {d:%m/%d %H:%M} · {len(have)} kept"
 
 _SCHEMA_OK = False
 def ensure_schema(c):
@@ -57,8 +132,8 @@ PAGE = r"""<!doctype html><html><head><meta charset="utf-8">
   .b-saveall:hover{background:#3fb950;border-color:#3fb950}
   .b-reset{border-color:#8b98a9;color:#c9d4e0}.b-reset:hover{border-color:#e6edf3}
   .b-exp{border-color:var(--acc);color:var(--acc)}
-  .b-xls{border-color:#1f6feb;color:#79b8ff}
-  .b-xls:hover{border-color:#79b8ff}
+  .b-loc{border-color:#1f6feb;color:#79b8ff}
+  .b-loc:hover{border-color:#79b8ff}
   .b-bulk{border-color:#a371f7;color:#d2b8ff}.b-bulk:hover{border-color:#d2b8ff}
   .wrap{padding:10px 20px 80px}
   table{width:100%;border-collapse:collapse}
@@ -75,7 +150,7 @@ PAGE = r"""<!doctype html><html><head><meta charset="utf-8">
   #toast.show{opacity:1}
   .count{color:var(--mut);font-size:12px;margin-left:auto}
 </style></head><body>
-<header><h1>⚽ Squads DB Editor</h1><span class="sub" id="dbpath"></span></header>
+<header><h1>⚽ Squads DB Editor</h1><span class="sub" id="dbpath"></span><span class="sub" id="bkp" title="Automatic copies, kept in the Squads_Backups folder in your home folder"></span></header>
 <div class="bar">
   <input id="q" placeholder="🔎 Search player…" style="width:180px">
   <select id="fdiv"><option value="">All Leagues</option></select>
@@ -86,8 +161,8 @@ PAGE = r"""<!doctype html><html><head><meta charset="utf-8">
   <button class="b-saveall" onclick="saveAll()">💾 Save All</button>
   <button class="b-reset" onclick="resetView()" title="Clear filters & show blank rows on top to add players">↺ Reset</button>
   <label class="sub" title="After a save that leaves nothing unsaved, auto-clear filters and show blanks on top — ready to search the next team/club" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="resetonsave" checked style="width:16px;height:16px;padding:0;margin:0;accent-color:var(--acc)"> ↻ after Save</label>
-  <button class="b-exp" onclick="exportJson()">⬆ Publish to Live</button>
-  <button class="b-xls" onclick="toExcel()">📊 Sync to Excel</button>
+  <button class="b-loc" onclick="openSquads()" title="Your Squads page on this Mac. It updates by itself after every save.">🏟 Local Squads</button>
+  <button class="b-exp" onclick="exportJson()" title="Send the current data to the online page">⬆ Publish to Live</button>
   <span class="bulkbar" style="display:flex;gap:6px;align-items:center;border-left:1px solid var(--line);padding-left:10px">
     <span class="sub">Bulk set</span>
     <select id="bulkfield"><option value="division">League</option><option value="country">Country</option><option value="club">Club</option></select>
@@ -113,7 +188,7 @@ let LK={clubs:[],countries:[],divisions:[]};
 const $=s=>document.querySelector(s);
 function toast(m,ok=true){const t=$('#toast');t.textContent=m;t.style.background=ok?'var(--grn)':'var(--red)';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
 async function boot(){
-  const r=await fetch('/api/lookups').then(x=>x.json());LK=r;$('#dbpath').textContent=r.dbpath;
+  const r=await fetch('/api/lookups').then(x=>x.json());LK=r;$('#dbpath').textContent=r.dbpath;$('#bkp').textContent='🛟 '+(r.backup||'');
   $('#clublist').innerHTML=LK.clubs.map(c=>`<option value="${esc(c)}">`).join('');
   $('#fdiv').innerHTML+=LK.divisions.map(d=>`<option>${esc(d)}</option>`).join('');
   $('#fcty').innerHTML+=LK.countries.map(c=>`<option>${esc(c)}</option>`).join('');
@@ -237,13 +312,13 @@ async function del(btn){
 async function exportJson(){
   toast('Publishing…');
   const r=await fetch('/api/export',{method:'POST'}).then(x=>x.json()).catch(e=>({ok:false,error:String(e)}));
-  if(r.ok)toast(r.count+' scorers · '+(r.published||'saved'), !/fail|error/.test(r.published||''));
+  if(r.backup)$('#bkp').textContent='🛟 '+r.backup;
+  if(r.ok)toast(r.count+' scorers · '+(r.published||'saved')+(r.backup_error?' · backup failed: '+r.backup_error:''), !r.backup_error&&!/fail|error/.test(r.published||''));
   else toast('Publish failed'+(r.error?': '+r.error:''),false);
 }
-async function toExcel(){
-  toast('Writing Squads_Data.xlsx…');
-  const r=await fetch('/api/toexcel',{method:'POST'}).then(x=>x.json()).catch(()=>({ok:false}));
-  toast(r.ok ? (r.msg||'Excel updated')+' — now Refresh in Excel' : 'Excel sync failed'+(r.msg?': '+r.msg:''), !!r.ok);
+function openSquads(){ // own window inside the app; a browser tab otherwise
+  if(window.pywebview&&window.pywebview.api&&window.pywebview.api.open_squads)window.pywebview.api.open_squads();
+  else window.open('/squads','squadslocal');
 }
 function guardDiscard(){return unsaved()>0 ? confirm(unsaved()+' unsaved change(s) will be lost. Discard them?') : true;}
 let t;$('#q').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{if(guardDiscard())load();},300)});
@@ -262,6 +337,7 @@ class H(http.server.BaseHTTPRequestHandler):
     def _send(self,code,body,ctype="application/json"):
         b=body.encode() if isinstance(body,str) else body
         self.send_response(code);self.send_header("Content-Type",ctype)
+        self.send_header("Cache-Control","no-store")
         self.send_header("Content-Length",str(len(b)));self.end_headers();self.wfile.write(b)
     def do_GET(self):
         try:
@@ -275,12 +351,18 @@ class H(http.server.BaseHTTPRequestHandler):
         u=urllib.parse.urlparse(self.path);qs=urllib.parse.parse_qs(u.query)
         if u.path=="/":
             return self._send(200,PAGE,"text/html; charset=utf-8")
+        if u.path in("/squads","/squadgoals.html"):
+            return self._send(200,open(SQUADS_PAGE,encoding="utf-8").read(),"text/html; charset=utf-8")
+        if u.path=="/squads.json":
+            return self._send(200,squads_payload())
+        if u.path=="/api/version":
+            return self._send(200,json.dumps({"v":db_version()}))
         if u.path=="/api/lookups":
             c=db()
             out={"clubs":[r[0] for r in c.execute("SELECT name FROM clubs WHERE name IS NOT NULL ORDER BY name")],
                  "countries":[r[0] for r in c.execute("SELECT name FROM countries WHERE name IS NOT NULL ORDER BY name")],
                  "divisions":[r[0] for r in c.execute("SELECT name FROM divisions WHERE name IS NOT NULL ORDER BY name")],
-                 "dbpath":DB}
+                 "dbpath":DB,"backup":backup_status()}
             c.close();return self._send(200,json.dumps(out))
         if u.path=="/api/clubs":
             dv=qs.get("division",[""])[0];ct=qs.get("country",[""])[0]
@@ -311,6 +393,9 @@ class H(http.server.BaseHTTPRequestHandler):
             return self._send(200,json.dumps(rows))
         return self._send(404,"{}")
     def do_POST(self):
+        with (_PUBLISH if self.path.startswith("/api/export") else _WRITE):
+            return self._do_POST()
+    def _do_POST(self):
         ln=int(self.headers.get("Content-Length",0));raw=self.rfile.read(ln).decode() if ln else "{}"
         try:body=json.loads(raw or "{}")
         except:body={}
@@ -343,7 +428,7 @@ class H(http.server.BaseHTTPRequestHandler):
                         (nid,)+newtuple+(now,))
                 # Auto-register a brand-new club in the master Clubs lookup (clubs ONLY,
                 # per Rui — countries/divisions stay manual). Keeps the per-row Club
-                # dropdown + the Excel "Clubs" sheet in sync with new entries.
+                # dropdown in sync with new entries.
                 newclub=None
                 if fields["club"]:
                     if not cur.execute("SELECT 1 FROM clubs WHERE name=? LIMIT 1",(fields["club"],)).fetchone():
@@ -354,18 +439,8 @@ class H(http.server.BaseHTTPRequestHandler):
             if u.path=="/api/delete":
                 c=db();c.execute("DELETE FROM players WHERE id=?",(body.get("id"),));c.commit();c.close()
                 return self._send(200,json.dumps({"ok":True}))
-            if u.path=="/api/toexcel":
-                # In-process (works both as a script and inside the bundled .app,
-                # which cannot re-shell its own executable). squads_to_excel.run()
-                # reads SQUADS_DB/SQUADS_XLSX from the env and writes the xlsx.
-                try:
-                    import squads_to_excel
-                except ImportError:
-                    import sys as _sys; _sys.path.insert(0, os.path.join(REPO,"tools")); import squads_to_excel
-                res=squads_to_excel.run()
-                n=res.get("counts",{}).get("Players",0)
-                return self._send(200,json.dumps({"ok":True,"msg":f"Players: {n} rows"}))
             if u.path=="/api/export":
+                backup_error=backup_db()   # never blocks the publish; the toast reports a failure
                 c=db()
                 rows=[dict(r) for r in c.execute("""
                     SELECT player,club,country,division,goals,games,age,shirt,
@@ -381,25 +456,10 @@ class H(http.server.BaseHTTPRequestHandler):
                 # --- squads.json: every club's full roster + career goals (feeds squadgoals.html) ---
                 # Best-effort: a problem here must NEVER block the scorers publish + git push below.
                 try:
-                    def _as_int(v):
-                        try: return int(float(v))
-                        except (TypeError, ValueError): return 0
-                    c2=db()
-                    sq=[]
-                    for r in c2.execute("""SELECT player,club,country,division,goals,shirt,age
-                                           FROM players
-                                           WHERE TRIM(COALESCE(club,''))<>'' AND TRIM(COALESCE(player,''))<>''
-                                           ORDER BY club, goals DESC, player"""):
-                        sq.append({"player":_sq_clean(r["player"]),"club":_sq_clean(r["club"]),
-                                   "league":_sq_clean(r["division"]) or "","country":_sq_clean(r["country"]) or "",
-                                   "goals":_as_int(r["goals"]),"shirt":_sq_clean(r["shirt"]) or "","age":_sq_clean(r["age"]) or ""})
-                    c2.close()
-                    open(SQUADS_JSON,"w",encoding="utf-8").write(json.dumps(
-                        {"generated":payload["generated"],"count":len(sq),"players":sq},
-                        ensure_ascii=False,separators=(",",":")))
+                    feed=squads_payload(payload["generated"])
+                    open(SQUADS_JSON,"w",encoding="utf-8").write(feed)
                 except Exception as _sqe:
-                    try: open("/tmp/squads_editor_error.log","a",encoding="utf-8").write("squads.json export failed: "+repr(_sqe)+"\n")
-                    except Exception: pass
+                    log_error("squads.json export failed: "+repr(_sqe))
                 published="saved locally"
                 try:
                     def git(*a): return subprocess.run(["git","-C",REPO,*a],capture_output=True,text=True,timeout=90)
@@ -416,16 +476,25 @@ class H(http.server.BaseHTTPRequestHandler):
                         published="pushed live \u2713" if pu.returncode==0 else "committed, push failed: "+(pu.stderr or '').strip()[:120]
                 except Exception as e:
                     published="git error: "+str(e)
-                return self._send(200,json.dumps({"ok":True,"count":len(rows),"published":published}))
+                return self._send(200,json.dumps({"ok":True,"count":len(rows),"published":published,
+                                                  "backup":backup_status(),"backup_error":backup_error}))
         except Exception as e:
             return self._send(200,json.dumps({"ok":False,"error":str(e)}))
         return self._send(404,"{}")
 
+class Server(socketserver.ThreadingTCPServer):
+    allow_reuse_address=True
+    daemon_threads=True      # a browser holding a connection open can't freeze the editor
+
+def make_server():
+    """Back up the database, then return the (not yet running) server."""
+    backup_db()
+    return Server(("127.0.0.1",PORT),H)
+
 if __name__=="__main__":
     if not os.path.exists(DB):
         raise SystemExit("DB not found: "+DB)
-    socketserver.TCPServer.allow_reuse_address=True
-    with socketserver.TCPServer(("127.0.0.1",PORT),H) as srv:
+    with make_server() as srv:
         url=f"http://127.0.0.1:{PORT}"
         print(f"Squads DB Editor running → {url}")
         print(f"DB: {DB}")

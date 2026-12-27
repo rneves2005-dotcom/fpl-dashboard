@@ -15,7 +15,7 @@ Reuses squads_editor.H / PORT / DB — no duplicated server logic. If an editor
 server is already listening on PORT (e.g. a terminal copy), this just opens a
 window onto it instead of starting a second one.
 """
-import os, sys, socket, threading, socketserver
+import os, sys, socket, threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -38,10 +38,32 @@ def _port_in_use(port: int) -> bool:
 
 def _start_server():
     """Start the editor's HTTP server on a daemon thread (no browser popup)."""
-    socketserver.TCPServer.allow_reuse_address = True
-    srv = socketserver.TCPServer(("127.0.0.1", ed.PORT), ed.H)
+    srv = ed.make_server()   # also takes the start-up backup
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv
+
+
+class Api:
+    """Called from the editor page: opens the local Squads page in its own window."""
+    def __init__(self):
+        self._win = None          # leading underscore keeps pywebview from exposing it
+
+    def open_squads(self):
+        import webview
+        if self._win is not None:
+            self._win.restore()
+            self._win.show()
+            return
+        self._win = webview.create_window(
+            "🏟 Local Squads", URL + "/squads", width=1280, height=860, min_size=(900, 560))
+        self._win.events.closed += self._gone
+
+    def _gone(self):
+        self._win = None
+
+    def close_squads(self):
+        if self._win is not None:
+            self._win.destroy()
 
 
 def _set_app_name(name: str = "Squads Editor"):
@@ -79,14 +101,17 @@ def main():
         except OSError:
             pass  # lost a start race; fall through and just open the window
 
-    webview.create_window(
+    api = Api()
+    win = webview.create_window(
         "⚽ Squads DB Editor",
         URL,
+        js_api=api,
         width=1280,
         height=860,
         min_size=(960, 600),
     )
-    webview.start()
+    win.events.closed += api.close_squads   # closing the editor still quits the whole app
+    webview.start(private_mode=False)       # so Local Squads remembers your clubs and filters
 
 
 if __name__ == "__main__":

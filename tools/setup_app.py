@@ -2,7 +2,7 @@
 
 Self-contained: bundles its own Python so the macOS Full Disk Access grant stays
 scoped to just this app (not the system Python). Keeps every editor feature:
-DB read, Publish to Live (git, via SQUADS_REPO), and in-process Excel sync.
+DB read, local Squads page, automatic backups, Publish to Live (git, via SQUADS_REPO).
 
 Build:   cd tools && /usr/bin/python3 setup_app.py py2app
 Output:  tools/dist/Squads Editor.app
@@ -13,9 +13,10 @@ APP = ["squads_app.py"]
 
 OPTIONS = {
     "argv_emulation": False,
-    "packages": ["webview", "openpyxl", "xlsxwriter"],
+    "packages": ["webview"],
+    "excludes": ["openpyxl", "xlsxwriter"],
     "includes": [
-        "squads_editor", "squads_to_excel",
+        "squads_editor",
         "webview.platforms.cocoa",
         "bottle", "proxy_tools",
         "objc", "Foundation", "AppKit", "WebKit", "Quartz",
@@ -24,8 +25,8 @@ OPTIONS = {
         "CFBundleName": "Squads Editor",
         "CFBundleDisplayName": "Squads Editor",
         "CFBundleIdentifier": "local.rneves.squads-editor",
-        "CFBundleShortVersionString": "1.0",
-        "CFBundleVersion": "1.0",
+        "CFBundleShortVersionString": "1.1",
+        "CFBundleVersion": "1.1",
         "NSHighResolutionCapable": True,
         "LSMinimumSystemVersion": "10.13",
         # Finder-launched apps inherit no shell locale -> Python's default file
