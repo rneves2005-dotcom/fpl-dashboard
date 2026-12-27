@@ -59,7 +59,7 @@ def live():
         e=E[int(i)]
         for x in h:
             f=F[x['fixture']]
-            if 'inplay' in sys.argv and f['started'] and not f['finished_provisional'] and x['minutes']>=f['minutes']-2:x=dict(x,minutes=90)
+            if 'inplay' in sys.argv and f['started'] and not f['finished_provisional'] and x['minutes']>=f['minutes']-6:x=dict(x,minutes=90)
             if not f['finished_provisional'] and not('inplay' in sys.argv and f['started'] and x['minutes']>0):continue
             s.rows[int(i)].append(dict(g=x['round'],ko=x['kickoff_time'],fix=x['fixture'],p=e['element_type'],n=e['web_name'],t=f['team_h'] if x['was_home'] else f['team_a'],min=x['minutes'],pts=x['total_points'],tin=x['transfers_in'],tout=x['transfers_out'],sel=x['selected'],price=x['value']/10,xg=float(x['expected_goals']),xgi=float(x['expected_goal_involvements']),dc=x['defensive_contribution'],sv=x['saves']))
     s.finish();return s
