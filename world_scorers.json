@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01T12:45:16Z",
+ "generated": "2027-01-02T12:42:45Z",
  "metric": "league goals only",
  "count": 625,
  "leagues": [
@@ -1342,6 +1342,21 @@
   },
   {
    "shirt": "9",
+   "player": "Dominic Calvert-Lewin",
+   "playerId": "197717",
+   "club": "Leeds United",
+   "league": "Premier League",
+   "leagueSlug": "eng.1",
+   "country": "England",
+   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
+   "nationality": "England",
+   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
+   "pos": "F",
+   "goals": 11,
+   "rank": 80
+  },
+  {
+   "shirt": "9",
    "player": "Henry Martín",
    "playerId": "93184",
    "club": "América",
@@ -1353,7 +1368,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/mex.png",
    "pos": "F",
    "goals": 11,
-   "rank": 80
+   "rank": 81
   },
   {
    "shirt": "8",
@@ -1368,7 +1383,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nor.png",
    "pos": "M",
    "goals": 11,
-   "rank": 81
+   "rank": 82
   },
   {
    "shirt": "21",
@@ -1383,7 +1398,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/swe.png",
    "pos": "F",
    "goals": 11,
-   "rank": 82
+   "rank": 83
   },
   {
    "shirt": "46",
@@ -1398,7 +1413,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "D",
    "goals": 11,
-   "rank": 83
+   "rank": 84
   },
   {
    "shirt": "27",
@@ -1413,7 +1428,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nor.png",
    "pos": "F",
    "goals": 11,
-   "rank": 84
+   "rank": 85
   },
   {
    "shirt": "10",
@@ -1428,7 +1443,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "M",
    "goals": 11,
-   "rank": 85
+   "rank": 86
   },
   {
    "shirt": "10",
@@ -1443,7 +1458,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/egy.png",
    "pos": "F",
    "goals": 11,
-   "rank": 86
+   "rank": 87
   },
   {
    "shirt": "10",
@@ -1458,7 +1473,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ger.png",
    "pos": "F",
    "goals": 11,
-   "rank": 87
+   "rank": 88
   },
   {
    "shirt": "90",
@@ -1473,7 +1488,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/mtg.png",
    "pos": "F",
    "goals": 11,
-   "rank": 88
+   "rank": 89
   },
   {
    "shirt": "11",
@@ -1488,7 +1503,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
    "pos": "F",
    "goals": 11,
-   "rank": 89
+   "rank": 90
   },
   {
    "shirt": "9",
@@ -1503,7 +1518,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/den.png",
    "pos": "F",
    "goals": 11,
-   "rank": 90
+   "rank": 91
   },
   {
    "shirt": "17",
@@ -1518,7 +1533,22 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/cro.png",
    "pos": "F",
    "goals": 10,
-   "rank": 91
+   "rank": 92
+  },
+  {
+   "shirt": "9",
+   "player": "August Priske",
+   "playerId": "330460",
+   "club": "Birmingham City",
+   "league": "Championship",
+   "leagueSlug": "eng.2",
+   "country": "England",
+   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
+   "nationality": "Denmark",
+   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/den.png",
+   "pos": "F",
+   "goals": 10,
+   "rank": 93
   },
   {
    "shirt": "77",
@@ -1533,7 +1563,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "F",
    "goals": 10,
-   "rank": 92
+   "rank": 94
   },
   {
    "shirt": "35",
@@ -1548,22 +1578,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "M",
    "goals": 10,
-   "rank": 93
-  },
-  {
-   "shirt": "9",
-   "player": "Dominic Calvert-Lewin",
-   "playerId": "197717",
-   "club": "Leeds United",
-   "league": "Premier League",
-   "leagueSlug": "eng.1",
-   "country": "England",
-   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
-   "nationality": "England",
-   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
-   "pos": "F",
-   "goals": 10,
-   "rank": 94
+   "rank": 95
   },
   {
    "shirt": "10",
@@ -1578,7 +1593,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nor.png",
    "pos": "M",
    "goals": 10,
-   "rank": 95
+   "rank": 96
   },
   {
    "shirt": "9",
@@ -1593,7 +1608,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aut.png",
    "pos": "F",
    "goals": 10,
-   "rank": 96
+   "rank": 97
   },
   {
    "shirt": "20",
@@ -1608,7 +1623,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nor.png",
    "pos": "F",
    "goals": 10,
-   "rank": 97
+   "rank": 98
   },
   {
    "shirt": "7",
@@ -1623,7 +1638,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/esp.png",
    "pos": "M",
    "goals": 10,
-   "rank": 98
+   "rank": 99
   },
   {
    "shirt": "11",
@@ -1638,7 +1653,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
    "pos": "M",
    "goals": 10,
-   "rank": 99
+   "rank": 100
   },
   {
    "shirt": "5",
@@ -1653,7 +1668,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nor.png",
    "pos": "D",
    "goals": 10,
-   "rank": 100
+   "rank": 101
   },
   {
    "shirt": "18",
@@ -1668,7 +1683,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/swe.png",
    "pos": "F",
    "goals": 10,
-   "rank": 101
+   "rank": 102
   },
   {
    "shirt": "37",
@@ -1683,7 +1698,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "M",
    "goals": 10,
-   "rank": 102
+   "rank": 103
   },
   {
    "shirt": "42",
@@ -1698,7 +1713,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
    "pos": "F",
    "goals": 10,
-   "rank": 103
+   "rank": 104
   },
   {
    "shirt": "11",
@@ -1713,7 +1728,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
    "pos": "M",
    "goals": 10,
-   "rank": 104
+   "rank": 105
   },
   {
    "shirt": "22",
@@ -1728,7 +1743,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
    "pos": "F",
    "goals": 10,
-   "rank": 105
+   "rank": 106
   },
   {
    "shirt": "9",
@@ -1743,7 +1758,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/jpn.png",
    "pos": "F",
    "goals": 10,
-   "rank": 106
+   "rank": 107
   },
   {
    "shirt": "10",
@@ -1758,7 +1773,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/isl.png",
    "pos": "F",
    "goals": 10,
-   "rank": 107
+   "rank": 108
   },
   {
    "shirt": "20",
@@ -1773,7 +1788,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nor.png",
    "pos": "F",
    "goals": 10,
-   "rank": 108
+   "rank": 109
   },
   {
    "shirt": "9",
@@ -1788,7 +1803,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "F",
    "goals": 10,
-   "rank": 109
+   "rank": 110
   },
   {
    "shirt": "9",
@@ -1803,7 +1818,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
    "pos": "F",
    "goals": 10,
-   "rank": 110
+   "rank": 111
   },
   {
    "shirt": "11",
@@ -1818,7 +1833,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
    "pos": "F",
    "goals": 10,
-   "rank": 111
+   "rank": 112
   },
   {
    "shirt": "18",
@@ -1833,7 +1848,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/par.png",
    "pos": "M",
    "goals": 10,
-   "rank": 112
+   "rank": 113
   },
   {
    "shirt": "10",
@@ -1848,7 +1863,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "F",
    "goals": 10,
-   "rank": 113
+   "rank": 114
   },
   {
    "shirt": "11",
@@ -1863,7 +1878,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sen.png",
    "pos": "F",
    "goals": 10,
-   "rank": 114
+   "rank": 115
   },
   {
    "shirt": "9",
@@ -1878,7 +1893,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bel.png",
    "pos": "F",
    "goals": 10,
-   "rank": 115
+   "rank": 116
   },
   {
    "shirt": "10",
@@ -1893,7 +1908,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nor.png",
    "pos": "F",
    "goals": 10,
-   "rank": 116
+   "rank": 117
   },
   {
    "shirt": "21",
@@ -1908,7 +1923,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ned.png",
    "pos": "M",
    "goals": 10,
-   "rank": 117
+   "rank": 118
   },
   {
    "shirt": "10",
@@ -1923,7 +1938,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bel.png",
    "pos": "M",
    "goals": 10,
-   "rank": 118
+   "rank": 119
   },
   {
    "shirt": "11",
@@ -1938,7 +1953,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/jpn.png",
    "pos": "F",
    "goals": 10,
-   "rank": 119
+   "rank": 120
   },
   {
    "shirt": "10",
@@ -1953,7 +1968,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
    "pos": "F",
    "goals": 9,
-   "rank": 120
+   "rank": 121
   },
   {
    "shirt": "9",
@@ -1968,7 +1983,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/pol.png",
    "pos": "F",
    "goals": 9,
-   "rank": 121
+   "rank": 122
   },
   {
    "shirt": "21",
@@ -1983,7 +1998,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/esp.png",
    "pos": "F",
    "goals": 9,
-   "rank": 122
+   "rank": 123
   },
   {
    "shirt": "19",
@@ -1998,7 +2013,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/gnb.png",
    "pos": "F",
    "goals": 9,
-   "rank": 123
+   "rank": 124
   },
   {
    "shirt": "14",
@@ -2013,7 +2028,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sba.png",
    "pos": "F",
    "goals": 9,
-   "rank": 124
+   "rank": 125
   },
   {
    "shirt": "9",
@@ -2026,21 +2041,6 @@
    "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ita.png",
    "nationality": "Italy",
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ita.png",
-   "pos": "F",
-   "goals": 9,
-   "rank": 125
-  },
-  {
-   "shirt": "9",
-   "player": "August Priske",
-   "playerId": "330460",
-   "club": "Birmingham City",
-   "league": "Championship",
-   "leagueSlug": "eng.2",
-   "country": "England",
-   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
-   "nationality": "Denmark",
-   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/den.png",
    "pos": "F",
    "goals": 9,
    "rank": 126
@@ -2766,6 +2766,21 @@
    "rank": 174
   },
   {
+   "shirt": "49",
+   "player": "Anthony Musaba",
+   "playerId": "286947",
+   "club": "Norwich City",
+   "league": "Championship",
+   "leagueSlug": "eng.2",
+   "country": "England",
+   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
+   "nationality": "Netherlands",
+   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ned.png",
+   "pos": "F",
+   "goals": 8,
+   "rank": 175
+  },
+  {
    "shirt": "9",
    "player": "Artem Stepanov",
    "playerId": "390471",
@@ -2778,7 +2793,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ukr.png",
    "pos": "F",
    "goals": 8,
-   "rank": 175
+   "rank": 176
   },
   {
    "shirt": "21",
@@ -2793,7 +2808,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
    "pos": "F",
    "goals": 8,
-   "rank": 176
+   "rank": 177
   },
   {
    "shirt": "17",
@@ -2808,7 +2823,22 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/esp.png",
    "pos": "F",
    "goals": 8,
-   "rank": 177
+   "rank": 178
+  },
+  {
+   "shirt": "26",
+   "player": "Brandon Borrello",
+   "playerId": "194906",
+   "club": "Western Sydney Wanderers FC",
+   "league": "A-League",
+   "leagueSlug": "aus.1",
+   "country": "Australia",
+   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
+   "nationality": "Australia",
+   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
+   "pos": "F",
+   "goals": 8,
+   "rank": 179
   },
   {
    "shirt": "8",
@@ -2823,7 +2853,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/por.png",
    "pos": "M",
    "goals": 8,
-   "rank": 178
+   "rank": 180
   },
   {
    "shirt": "33",
@@ -2838,7 +2868,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "M",
    "goals": 8,
-   "rank": 179
+   "rank": 181
   },
   {
    "shirt": "27",
@@ -2853,7 +2883,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aut.png",
    "pos": "M",
    "goals": 8,
-   "rank": 180
+   "rank": 182
   },
   {
    "shirt": "28",
@@ -2868,7 +2898,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
    "pos": "F",
    "goals": 8,
-   "rank": 181
+   "rank": 183
   },
   {
    "shirt": "23",
@@ -2883,7 +2913,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/tur.png",
    "pos": "F",
    "goals": 8,
-   "rank": 182
+   "rank": 184
   },
   {
    "shirt": "10",
@@ -2898,7 +2928,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/irn.png",
    "pos": "F",
    "goals": 8,
-   "rank": 183
+   "rank": 185
   },
   {
    "shirt": "11",
@@ -2913,7 +2943,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aut.png",
    "pos": "F",
    "goals": 8,
-   "rank": 184
+   "rank": 186
   },
   {
    "shirt": "5",
@@ -2928,7 +2958,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nor.png",
    "pos": "M",
    "goals": 8,
-   "rank": 185
+   "rank": 187
   },
   {
    "shirt": "35",
@@ -2943,7 +2973,22 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nor.png",
    "pos": "F",
    "goals": 8,
-   "rank": 186
+   "rank": 188
+  },
+  {
+   "shirt": "10",
+   "player": "Eom Ji-Sung",
+   "playerId": "297791",
+   "club": "Swansea City",
+   "league": "Championship",
+   "leagueSlug": "eng.2",
+   "country": "England",
+   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
+   "nationality": "South Korea",
+   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/kors.png",
+   "pos": "F",
+   "goals": 8,
+   "rank": 189
   },
   {
    "shirt": "94",
@@ -2958,7 +3003,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "F",
    "goals": 8,
-   "rank": 187
+   "rank": 190
   },
   {
    "shirt": "7",
@@ -2973,7 +3018,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bel.png",
    "pos": "M",
    "goals": 8,
-   "rank": 188
+   "rank": 191
   },
   {
    "shirt": "16",
@@ -2988,7 +3033,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/uru.png",
    "pos": "F",
    "goals": 8,
-   "rank": 189
+   "rank": 192
   },
   {
    "shirt": "28",
@@ -3003,7 +3048,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/esp.png",
    "pos": "M",
    "goals": 8,
-   "rank": 190
+   "rank": 193
   },
   {
    "shirt": "9",
@@ -3018,7 +3063,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/geo.png",
    "pos": "F",
    "goals": 8,
-   "rank": 191
+   "rank": 194
   },
   {
    "shirt": "11",
@@ -3033,7 +3078,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sco.png",
    "pos": "F",
    "goals": 8,
-   "rank": 192
+   "rank": 195
   },
   {
    "shirt": "20",
@@ -3048,7 +3093,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ned.png",
    "pos": "M",
    "goals": 8,
-   "rank": 193
+   "rank": 196
   },
   {
    "shirt": "9",
@@ -3063,7 +3108,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bih.png",
    "pos": "F",
    "goals": 8,
-   "rank": 194
+   "rank": 197
   },
   {
    "shirt": "19",
@@ -3078,7 +3123,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nor.png",
    "pos": "F",
    "goals": 8,
-   "rank": 195
+   "rank": 198
   },
   {
    "shirt": "31",
@@ -3093,7 +3138,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/cro.png",
    "pos": "F",
    "goals": 8,
-   "rank": 196
+   "rank": 199
   },
   {
    "shirt": "10",
@@ -3108,7 +3153,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nor.png",
    "pos": "M",
    "goals": 8,
-   "rank": 197
+   "rank": 200
   },
   {
    "shirt": "7",
@@ -3123,7 +3168,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/col.png",
    "pos": "F",
    "goals": 8,
-   "rank": 198
+   "rank": 201
   },
   {
    "shirt": "9",
@@ -3138,7 +3183,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ecu.png",
    "pos": "F",
    "goals": 8,
-   "rank": 199
+   "rank": 202
   },
   {
    "shirt": "15",
@@ -3153,7 +3198,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/col.png",
    "pos": "M",
    "goals": 8,
-   "rank": 200
+   "rank": 203
   },
   {
    "shirt": "20",
@@ -3168,7 +3213,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/por.png",
    "pos": "F",
    "goals": 8,
-   "rank": 201
+   "rank": 204
   },
   {
    "shirt": "9",
@@ -3183,7 +3228,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
    "pos": "F",
    "goals": 8,
-   "rank": 202
+   "rank": 205
   },
   {
    "shirt": "70",
@@ -3198,7 +3243,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/rus.png",
    "pos": "F",
    "goals": 8,
-   "rank": 203
+   "rank": 206
   },
   {
    "shirt": "15",
@@ -3213,7 +3258,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/gre.png",
    "pos": "D",
    "goals": 8,
-   "rank": 204
+   "rank": 207
   },
   {
    "shirt": "21",
@@ -3228,7 +3273,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "M",
    "goals": 8,
-   "rank": 205
+   "rank": 208
   },
   {
    "shirt": "15",
@@ -3243,7 +3288,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
    "pos": "F",
    "goals": 8,
-   "rank": 206
+   "rank": 209
   },
   {
    "shirt": "9",
@@ -3258,7 +3303,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ned.png",
    "pos": "F",
    "goals": 8,
-   "rank": 207
+   "rank": 210
   },
   {
    "shirt": "11",
@@ -3273,7 +3318,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aut.png",
    "pos": "F",
    "goals": 8,
-   "rank": 208
+   "rank": 211
   },
   {
    "shirt": "11",
@@ -3288,7 +3333,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nga.png",
    "pos": "F",
    "goals": 8,
-   "rank": 209
+   "rank": 212
   },
   {
    "shirt": "8",
@@ -3303,7 +3348,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/den.png",
    "pos": "F",
    "goals": 8,
-   "rank": 210
+   "rank": 213
   },
   {
    "shirt": "11",
@@ -3318,7 +3363,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/swe.png",
    "pos": "F",
    "goals": 8,
-   "rank": 211
+   "rank": 214
   },
   {
    "shirt": "11",
@@ -3333,7 +3378,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/den.png",
    "pos": "F",
    "goals": 8,
-   "rank": 212
+   "rank": 215
   },
   {
    "shirt": "21",
@@ -3348,7 +3393,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nor.png",
    "pos": "F",
    "goals": 8,
-   "rank": 213
+   "rank": 216
   },
   {
    "shirt": "10",
@@ -3363,7 +3408,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/mor.png",
    "pos": "M",
    "goals": 8,
-   "rank": 214
+   "rank": 217
   },
   {
    "shirt": "9",
@@ -3378,7 +3423,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
    "pos": "F",
    "goals": 8,
-   "rank": 215
+   "rank": 218
   },
   {
    "shirt": "8",
@@ -3393,7 +3438,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/swe.png",
    "pos": "M",
    "goals": 8,
-   "rank": 216
+   "rank": 219
   },
   {
    "shirt": "9",
@@ -3408,7 +3453,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bih.png",
    "pos": "F",
    "goals": 8,
-   "rank": 217
+   "rank": 220
   },
   {
    "shirt": "9",
@@ -3423,7 +3468,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/jpn.png",
    "pos": "F",
    "goals": 8,
-   "rank": 218
+   "rank": 221
   },
   {
    "shirt": "9",
@@ -3438,7 +3483,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
    "pos": "F",
    "goals": 8,
-   "rank": 219
+   "rank": 222
   },
   {
    "shirt": "14",
@@ -3453,7 +3498,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ned.png",
    "pos": "M",
    "goals": 8,
-   "rank": 220
+   "rank": 223
   },
   {
    "shirt": "20",
@@ -3468,7 +3513,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aut.png",
    "pos": "F",
    "goals": 8,
-   "rank": 221
+   "rank": 224
   },
   {
    "shirt": "19",
@@ -3483,7 +3528,7 @@
    "natFlag": "",
    "pos": "F",
    "goals": 8,
-   "rank": 222
+   "rank": 225
   },
   {
    "shirt": "20",
@@ -3498,7 +3543,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ang.png",
    "pos": "F",
    "goals": 8,
-   "rank": 223
+   "rank": 226
   },
   {
    "shirt": "11",
@@ -3513,7 +3558,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ger.png",
    "pos": "F",
    "goals": 8,
-   "rank": 224
+   "rank": 227
   },
   {
    "shirt": "9",
@@ -3528,7 +3573,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/den.png",
    "pos": "F",
    "goals": 8,
-   "rank": 225
+   "rank": 228
   },
   {
    "shirt": "9",
@@ -3543,7 +3588,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/swe.png",
    "pos": "F",
    "goals": 7,
-   "rank": 226
+   "rank": 229
   },
   {
    "shirt": "91",
@@ -3558,7 +3603,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
    "pos": "F",
    "goals": 7,
-   "rank": 227
+   "rank": 230
   },
   {
    "shirt": "9",
@@ -3573,7 +3618,22 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/mex.png",
    "pos": "F",
    "goals": 7,
-   "rank": 228
+   "rank": 231
+  },
+  {
+   "shirt": "11",
+   "player": "Amario Cozier-Duberry",
+   "playerId": "327170",
+   "club": "Middlesbrough",
+   "league": "Championship",
+   "leagueSlug": "eng.2",
+   "country": "England",
+   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
+   "nationality": "England",
+   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
+   "pos": "M",
+   "goals": 7,
+   "rank": 232
   },
   {
    "shirt": "7",
@@ -3588,22 +3648,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/gre.png",
    "pos": "F",
    "goals": 7,
-   "rank": 229
-  },
-  {
-   "shirt": "49",
-   "player": "Anthony Musaba",
-   "playerId": "286947",
-   "club": "Norwich City",
-   "league": "Championship",
-   "leagueSlug": "eng.2",
-   "country": "England",
-   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
-   "nationality": "Netherlands",
-   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ned.png",
-   "pos": "F",
-   "goals": 7,
-   "rank": 230
+   "rank": 233
   },
   {
    "shirt": "19",
@@ -3618,7 +3663,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nor.png",
    "pos": "F",
    "goals": 7,
-   "rank": 231
+   "rank": 234
   },
   {
    "shirt": "22",
@@ -3633,22 +3678,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sen.png",
    "pos": "F",
    "goals": 7,
-   "rank": 232
-  },
-  {
-   "shirt": "26",
-   "player": "Brandon Borrello",
-   "playerId": "194906",
-   "club": "Western Sydney Wanderers FC",
-   "league": "A-League",
-   "leagueSlug": "aus.1",
-   "country": "Australia",
-   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
-   "nationality": "Australia",
-   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
-   "pos": "F",
-   "goals": 7,
-   "rank": 233
+   "rank": 235
   },
   {
    "shirt": "9",
@@ -3663,7 +3693,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
    "pos": "F",
    "goals": 7,
-   "rank": 234
+   "rank": 236
   },
   {
    "shirt": "14",
@@ -3678,7 +3708,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/swe.png",
    "pos": "F",
    "goals": 7,
-   "rank": 235
+   "rank": 237
   },
   {
    "shirt": "11",
@@ -3693,7 +3723,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
    "pos": "M",
    "goals": 7,
-   "rank": 236
+   "rank": 238
   },
   {
    "shirt": "25",
@@ -3708,7 +3738,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
    "pos": "F",
    "goals": 7,
-   "rank": 237
+   "rank": 239
   },
   {
    "shirt": "9",
@@ -3723,7 +3753,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nga.png",
    "pos": "F",
    "goals": 7,
-   "rank": 238
+   "rank": 240
   },
   {
    "shirt": "29",
@@ -3738,7 +3768,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/uru.png",
    "pos": "F",
    "goals": 7,
-   "rank": 239
+   "rank": 241
   },
   {
    "shirt": "91",
@@ -3753,7 +3783,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/pol.png",
    "pos": "F",
    "goals": 7,
-   "rank": 240
+   "rank": 242
   },
   {
    "shirt": "91",
@@ -3768,7 +3798,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/isr.png",
    "pos": "M",
    "goals": 7,
-   "rank": 241
+   "rank": 243
   },
   {
    "shirt": "19",
@@ -3783,22 +3813,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eqg.png",
    "pos": "F",
    "goals": 7,
-   "rank": 242
-  },
-  {
-   "shirt": "10",
-   "player": "Eom Ji-Sung",
-   "playerId": "297791",
-   "club": "Swansea City",
-   "league": "Championship",
-   "leagueSlug": "eng.2",
-   "country": "England",
-   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
-   "nationality": "South Korea",
-   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/kors.png",
-   "pos": "F",
-   "goals": 7,
-   "rank": 243
+   "rank": 244
   },
   {
    "shirt": "99",
@@ -3813,7 +3828,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "F",
    "goals": 7,
-   "rank": 244
+   "rank": 245
   },
   {
    "shirt": "8",
@@ -3828,7 +3843,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ger.png",
    "pos": "M",
    "goals": 7,
-   "rank": 245
+   "rank": 246
   },
   {
    "shirt": "20",
@@ -3843,7 +3858,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
    "pos": "F",
    "goals": 7,
-   "rank": 246
+   "rank": 247
   },
   {
    "shirt": "90",
@@ -3858,7 +3873,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nga.png",
    "pos": "F",
    "goals": 7,
-   "rank": 247
+   "rank": 248
   },
   {
    "shirt": "10",
@@ -3873,7 +3888,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/esp.png",
    "pos": "M",
    "goals": 7,
-   "rank": 248
+   "rank": 249
   },
   {
    "shirt": "9",
@@ -3888,7 +3903,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
    "pos": "F",
    "goals": 7,
-   "rank": 249
+   "rank": 250
   },
   {
    "shirt": "8",
@@ -3903,7 +3918,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ned.png",
    "pos": "M",
    "goals": 7,
-   "rank": 250
+   "rank": 251
   },
   {
    "shirt": "11",
@@ -3918,7 +3933,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "F",
    "goals": 7,
-   "rank": 251
+   "rank": 252
   },
   {
    "shirt": "11",
@@ -3933,7 +3948,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
    "pos": "F",
    "goals": 7,
-   "rank": 252
+   "rank": 253
   },
   {
    "shirt": "21",
@@ -3948,7 +3963,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nir.png",
    "pos": "M",
    "goals": 7,
-   "rank": 253
+   "rank": 254
   },
   {
    "shirt": "10",
@@ -3963,7 +3978,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/rus.png",
    "pos": "M",
    "goals": 7,
-   "rank": 254
+   "rank": 255
   },
   {
    "shirt": "20",
@@ -3978,7 +3993,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/den.png",
    "pos": "F",
    "goals": 7,
-   "rank": 255
+   "rank": 256
   },
   {
    "shirt": "20",
@@ -3993,7 +4008,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
    "pos": "F",
    "goals": 7,
-   "rank": 256
+   "rank": 257
   },
   {
    "shirt": "19",
@@ -4008,7 +4023,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ven.png",
    "pos": "F",
    "goals": 7,
-   "rank": 257
+   "rank": 258
   },
   {
    "shirt": "9",
@@ -4021,9 +4036,9 @@
    "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/rus.png",
    "nationality": "Colombia",
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/col.png",
-   "pos": "F",
+   "pos": "M",
    "goals": 7,
-   "rank": 258
+   "rank": 259
   },
   {
    "shirt": "30",
@@ -4038,7 +4053,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/gha.png",
    "pos": "F",
    "goals": 7,
-   "rank": 259
+   "rank": 260
   },
   {
    "shirt": "7",
@@ -4053,7 +4068,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nor.png",
    "pos": "F",
    "goals": 7,
-   "rank": 260
+   "rank": 261
   },
   {
    "shirt": "47",
@@ -4068,7 +4083,7 @@
    "natFlag": "",
    "pos": "F",
    "goals": 7,
-   "rank": 261
+   "rank": 262
   },
   {
    "shirt": "20",
@@ -4083,7 +4098,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
    "pos": "F",
    "goals": 7,
-   "rank": 262
+   "rank": 263
   },
   {
    "shirt": "9",
@@ -4098,7 +4113,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
    "pos": "F",
    "goals": 7,
-   "rank": 263
+   "rank": 264
   },
   {
    "shirt": "29",
@@ -4113,7 +4128,22 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ger.png",
    "pos": "F",
    "goals": 7,
-   "rank": 264
+   "rank": 265
+  },
+  {
+   "shirt": "19",
+   "player": "Largie Ramazani",
+   "playerId": "291435",
+   "club": "Burnley",
+   "league": "Championship",
+   "leagueSlug": "eng.2",
+   "country": "England",
+   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
+   "nationality": "Belgium",
+   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bel.png",
+   "pos": "F",
+   "goals": 7,
+   "rank": 266
   },
   {
    "shirt": "10",
@@ -4128,7 +4158,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
    "pos": "F",
    "goals": 7,
-   "rank": 265
+   "rank": 267
   },
   {
    "shirt": "7",
@@ -4143,7 +4173,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
    "pos": "M",
    "goals": 7,
-   "rank": 266
+   "rank": 268
   },
   {
    "shirt": "9",
@@ -4158,7 +4188,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sba.png",
    "pos": "F",
    "goals": 7,
-   "rank": 267
+   "rank": 269
   },
   {
    "shirt": "32",
@@ -4173,7 +4203,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
    "pos": "F",
    "goals": 7,
-   "rank": 268
+   "rank": 270
   },
   {
    "shirt": "10",
@@ -4188,7 +4218,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "M",
    "goals": 7,
-   "rank": 269
+   "rank": 271
   },
   {
    "shirt": "30",
@@ -4203,7 +4233,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/den.png",
    "pos": "F",
    "goals": 7,
-   "rank": 270
+   "rank": 272
   },
   {
    "shirt": "17",
@@ -4218,7 +4248,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
    "pos": "M",
    "goals": 7,
-   "rank": 271
+   "rank": 273
   },
   {
    "shirt": "10",
@@ -4233,7 +4263,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nor.png",
    "pos": "M",
    "goals": 7,
-   "rank": 272
+   "rank": 274
   },
   {
    "shirt": "17",
@@ -4248,7 +4278,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
    "pos": "M",
    "goals": 7,
-   "rank": 273
+   "rank": 275
   },
   {
    "shirt": "9",
@@ -4263,7 +4293,7 @@
    "natFlag": "",
    "pos": "F",
    "goals": 7,
-   "rank": 274
+   "rank": 276
   },
   {
    "shirt": "9",
@@ -4278,7 +4308,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
    "pos": "F",
    "goals": 7,
-   "rank": 275
+   "rank": 277
   },
   {
    "shirt": "9",
@@ -4293,7 +4323,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sco.png",
    "pos": "F",
    "goals": 7,
-   "rank": 276
+   "rank": 278
   },
   {
    "shirt": "45",
@@ -4308,7 +4338,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
    "pos": "F",
    "goals": 7,
-   "rank": 277
+   "rank": 279
   },
   {
    "shirt": "10",
@@ -4323,7 +4353,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/esp.png",
    "pos": "F",
    "goals": 7,
-   "rank": 278
+   "rank": 280
   },
   {
    "shirt": "7",
@@ -4338,7 +4368,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/gab.png",
    "pos": "F",
    "goals": 7,
-   "rank": 279
+   "rank": 281
   },
   {
    "shirt": "7",
@@ -4353,7 +4383,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/lca.png",
    "pos": "M",
    "goals": 7,
-   "rank": 280
+   "rank": 282
   },
   {
    "shirt": "17",
@@ -4368,7 +4398,22 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/uru.png",
    "pos": "M",
    "goals": 7,
-   "rank": 281
+   "rank": 283
+  },
+  {
+   "shirt": "20",
+   "player": "Ruben Rodrigues",
+   "playerId": "12669",
+   "club": "Bolton Wanderers",
+   "league": "Championship",
+   "leagueSlug": "eng.2",
+   "country": "England",
+   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
+   "nationality": "Portugal",
+   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/por.png",
+   "pos": "F",
+   "goals": 7,
+   "rank": 284
   },
   {
    "shirt": "7",
@@ -4383,7 +4428,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ned.png",
    "pos": "F",
    "goals": 7,
-   "rank": 282
+   "rank": 285
   },
   {
    "shirt": "10",
@@ -4398,7 +4443,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ger.png",
    "pos": "M",
    "goals": 7,
-   "rank": 283
+   "rank": 286
   },
   {
    "shirt": "10",
@@ -4413,7 +4458,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
    "pos": "F",
    "goals": 7,
-   "rank": 284
+   "rank": 287
   },
   {
    "shirt": "22",
@@ -4428,7 +4473,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sba.png",
    "pos": "M",
    "goals": 7,
-   "rank": 285
+   "rank": 288
   },
   {
    "shirt": "10",
@@ -4443,7 +4488,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/esp.png",
    "pos": "F",
    "goals": 7,
-   "rank": 286
+   "rank": 289
   },
   {
    "shirt": "10",
@@ -4458,7 +4503,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nor.png",
    "pos": "M",
    "goals": 7,
-   "rank": 287
+   "rank": 290
   },
   {
    "shirt": "34",
@@ -4473,7 +4518,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ned.png",
    "pos": "F",
    "goals": 7,
-   "rank": 288
+   "rank": 291
   },
   {
    "shirt": "7",
@@ -4488,7 +4533,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/col.png",
    "pos": "F",
    "goals": 7,
-   "rank": 289
+   "rank": 292
   },
   {
    "shirt": "9",
@@ -4503,7 +4548,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/gre.png",
    "pos": "F",
    "goals": 7,
-   "rank": 290
+   "rank": 293
   },
   {
    "shirt": "11",
@@ -4518,7 +4563,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
    "pos": "F",
    "goals": 7,
-   "rank": 291
+   "rank": 294
   },
   {
    "shirt": "14",
@@ -4533,7 +4578,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ned.png",
    "pos": "F",
    "goals": 7,
-   "rank": 292
+   "rank": 295
   },
   {
    "shirt": "22",
@@ -4548,7 +4593,22 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/swe.png",
    "pos": "M",
    "goals": 7,
-   "rank": 293
+   "rank": 296
+  },
+  {
+   "shirt": "10",
+   "player": "Todd Cantwell",
+   "playerId": "243380",
+   "club": "Blackburn Rovers",
+   "league": "Championship",
+   "leagueSlug": "eng.2",
+   "country": "England",
+   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
+   "nationality": "England",
+   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
+   "pos": "M",
+   "goals": 7,
+   "rank": 297
   },
   {
    "shirt": "8",
@@ -4563,7 +4623,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/den.png",
    "pos": "F",
    "goals": 7,
-   "rank": 294
+   "rank": 298
   },
   {
    "shirt": "14",
@@ -4578,7 +4638,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/jpn.png",
    "pos": "M",
    "goals": 7,
-   "rank": 295
+   "rank": 299
   },
   {
    "shirt": "22",
@@ -4593,7 +4653,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aut.png",
    "pos": "F",
    "goals": 7,
-   "rank": 296
+   "rank": 300
   },
   {
    "shirt": "10",
@@ -4608,7 +4668,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/esp.png",
    "pos": "M",
    "goals": 7,
-   "rank": 297
+   "rank": 301
   },
   {
    "shirt": "28",
@@ -4623,7 +4683,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/chi.png",
    "pos": "F",
    "goals": 7,
-   "rank": 298
+   "rank": 302
   },
   {
    "shirt": "19",
@@ -4638,7 +4698,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sen.png",
    "pos": "F",
    "goals": 6,
-   "rank": 299
+   "rank": 303
   },
   {
    "shirt": "9",
@@ -4653,7 +4713,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/mor.png",
    "pos": "F",
    "goals": 6,
-   "rank": 300
+   "rank": 304
   },
   {
    "shirt": "12",
@@ -4668,7 +4728,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
    "pos": "M",
    "goals": 6,
-   "rank": 301
+   "rank": 305
   },
   {
    "shirt": "9",
@@ -4683,7 +4743,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ang.png",
    "pos": "F",
    "goals": 6,
-   "rank": 302
+   "rank": 306
   },
   {
    "shirt": "9",
@@ -4698,22 +4758,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/mex.png",
    "pos": "F",
    "goals": 6,
-   "rank": 303
-  },
-  {
-   "shirt": "7",
-   "player": "Alfie Devine",
-   "playerId": "306013",
-   "club": "Preston North End",
-   "league": "Championship",
-   "leagueSlug": "eng.2",
-   "country": "England",
-   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
-   "nationality": "England",
-   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
-   "pos": "M",
-   "goals": 6,
-   "rank": 304
+   "rank": 307
   },
   {
    "shirt": "9",
@@ -4728,7 +4773,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/gam.png",
    "pos": "F",
    "goals": 6,
-   "rank": 305
+   "rank": 308
   },
   {
    "shirt": "70",
@@ -4743,7 +4788,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ita.png",
    "pos": "M",
    "goals": 6,
-   "rank": 306
+   "rank": 309
   },
   {
    "shirt": "19",
@@ -4758,7 +4803,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/mor.png",
    "pos": "F",
    "goals": 6,
-   "rank": 307
+   "rank": 310
   },
   {
    "shirt": "10",
@@ -4773,7 +4818,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/mex.png",
    "pos": "M",
    "goals": 6,
-   "rank": 308
+   "rank": 311
   },
   {
    "shirt": "33",
@@ -4788,7 +4833,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "F",
    "goals": 6,
-   "rank": 309
+   "rank": 312
   },
   {
    "shirt": "7",
@@ -4803,7 +4848,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "F",
    "goals": 6,
-   "rank": 310
+   "rank": 313
   },
   {
    "shirt": "9",
@@ -4818,7 +4863,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bel.png",
    "pos": "F",
    "goals": 6,
-   "rank": 311
+   "rank": 314
   },
   {
    "shirt": "25",
@@ -4833,7 +4878,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/hun.png",
    "pos": "F",
    "goals": 6,
-   "rank": 312
+   "rank": 315
   },
   {
    "shirt": "8",
@@ -4848,7 +4893,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/swe.png",
    "pos": "F",
    "goals": 6,
-   "rank": 313
+   "rank": 316
   },
   {
    "shirt": "10",
@@ -4863,7 +4908,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/tur.png",
    "pos": "M",
    "goals": 6,
-   "rank": 314
+   "rank": 317
   },
   {
    "shirt": "20",
@@ -4878,7 +4923,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/den.png",
    "pos": "F",
    "goals": 6,
-   "rank": 315
+   "rank": 318
   },
   {
    "shirt": "19",
@@ -4893,7 +4938,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/gre.png",
    "pos": "F",
    "goals": 6,
-   "rank": 316
+   "rank": 319
   },
   {
    "shirt": "27",
@@ -4908,7 +4953,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sen.png",
    "pos": "F",
    "goals": 6,
-   "rank": 317
+   "rank": 320
   },
   {
    "shirt": "5",
@@ -4923,7 +4968,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bel.png",
    "pos": "F",
    "goals": 6,
-   "rank": 318
+   "rank": 321
   },
   {
    "shirt": "19",
@@ -4938,7 +4983,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sco.png",
    "pos": "F",
    "goals": 6,
-   "rank": 319
+   "rank": 322
   },
   {
    "shirt": "16",
@@ -4953,7 +4998,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ita.png",
    "pos": "M",
    "goals": 6,
-   "rank": 320
+   "rank": 323
   },
   {
    "shirt": "19",
@@ -4968,7 +5013,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/mtn.png",
    "pos": "F",
    "goals": 6,
-   "rank": 321
+   "rank": 324
   },
   {
    "shirt": "27",
@@ -4983,7 +5028,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/col.png",
    "pos": "F",
    "goals": 6,
-   "rank": 322
+   "rank": 325
   },
   {
    "shirt": "9",
@@ -4998,7 +5043,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/uru.png",
    "pos": "M",
    "goals": 6,
-   "rank": 323
+   "rank": 326
   },
   {
    "shirt": "9",
@@ -5013,7 +5058,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sur.png",
    "pos": "F",
    "goals": 6,
-   "rank": 324
+   "rank": 327
   },
   {
    "shirt": "9",
@@ -5028,7 +5073,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "F",
    "goals": 6,
-   "rank": 325
+   "rank": 328
   },
   {
    "shirt": "43",
@@ -5043,7 +5088,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
    "pos": "F",
    "goals": 6,
-   "rank": 326
+   "rank": 329
   },
   {
    "shirt": "14",
@@ -5058,7 +5103,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/esp.png",
    "pos": "F",
    "goals": 6,
-   "rank": 327
+   "rank": 330
   },
   {
    "shirt": "9",
@@ -5073,7 +5118,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/esp.png",
    "pos": "F",
    "goals": 6,
-   "rank": 328
+   "rank": 331
   },
   {
    "shirt": "10",
@@ -5088,7 +5133,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/irl.png",
    "pos": "M",
    "goals": 6,
-   "rank": 329
+   "rank": 332
   },
   {
    "shirt": "23",
@@ -5103,7 +5148,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
    "pos": "F",
    "goals": 6,
-   "rank": 330
+   "rank": 333
   },
   {
    "shirt": "7",
@@ -5118,7 +5163,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/por.png",
    "pos": "F",
    "goals": 6,
-   "rank": 331
+   "rank": 334
   },
   {
    "shirt": "7",
@@ -5133,7 +5178,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/rus.png",
    "pos": "F",
    "goals": 6,
-   "rank": 332
+   "rank": 335
   },
   {
    "shirt": "10",
@@ -5148,7 +5193,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/mex.png",
    "pos": "M",
    "goals": 6,
-   "rank": 333
+   "rank": 336
   },
   {
    "shirt": "11",
@@ -5163,7 +5208,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/den.png",
    "pos": "F",
    "goals": 6,
-   "rank": 334
+   "rank": 337
   },
   {
    "shirt": "42",
@@ -5178,7 +5223,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/jpn.png",
    "pos": "F",
    "goals": 6,
-   "rank": 335
+   "rank": 338
   },
   {
    "shirt": "99",
@@ -5193,7 +5238,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bel.png",
    "pos": "F",
    "goals": 6,
-   "rank": 336
+   "rank": 339
   },
   {
    "shirt": "14",
@@ -5208,7 +5253,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/egy.png",
    "pos": "F",
    "goals": 6,
-   "rank": 337
+   "rank": 340
   },
   {
    "shirt": "17",
@@ -5223,7 +5268,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/esp.png",
    "pos": "F",
    "goals": 6,
-   "rank": 338
+   "rank": 341
   },
   {
    "shirt": "10",
@@ -5238,7 +5283,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/esp.png",
    "pos": "M",
    "goals": 6,
-   "rank": 339
+   "rank": 342
   },
   {
    "shirt": "10",
@@ -5253,7 +5298,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/mor.png",
    "pos": "F",
    "goals": 6,
-   "rank": 340
+   "rank": 343
   },
   {
    "shirt": "92",
@@ -5268,7 +5313,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/swe.png",
    "pos": "F",
    "goals": 6,
-   "rank": 341
+   "rank": 344
   },
   {
    "shirt": "9",
@@ -5283,7 +5328,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ger.png",
    "pos": "F",
    "goals": 6,
-   "rank": 342
+   "rank": 345
   },
   {
    "shirt": "6",
@@ -5298,7 +5343,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/esp.png",
    "pos": "M",
    "goals": 6,
-   "rank": 343
+   "rank": 346
   },
   {
    "shirt": "32",
@@ -5313,7 +5358,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sco.png",
    "pos": "M",
    "goals": 6,
-   "rank": 344
+   "rank": 347
   },
   {
    "shirt": "9",
@@ -5328,7 +5373,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
    "pos": "F",
    "goals": 6,
-   "rank": 345
+   "rank": 348
   },
   {
    "shirt": "9",
@@ -5343,7 +5388,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nga.png",
    "pos": "F",
    "goals": 6,
-   "rank": 346
+   "rank": 349
   },
   {
    "shirt": "19",
@@ -5358,7 +5403,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/mex.png",
    "pos": "F",
    "goals": 6,
-   "rank": 347
+   "rank": 350
   },
   {
    "shirt": "5",
@@ -5373,7 +5418,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
    "pos": "M",
    "goals": 6,
-   "rank": 348
+   "rank": 351
   },
   {
    "shirt": "40",
@@ -5388,7 +5433,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/jpn.png",
    "pos": "M",
    "goals": 6,
-   "rank": 349
+   "rank": 352
   },
   {
    "shirt": "27",
@@ -5403,7 +5448,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/par.png",
    "pos": "F",
    "goals": 6,
-   "rank": 350
+   "rank": 353
   },
   {
    "shirt": "18",
@@ -5418,7 +5463,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/isl.png",
    "pos": "M",
    "goals": 6,
-   "rank": 351
+   "rank": 354
   },
   {
    "shirt": "11",
@@ -5433,22 +5478,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
    "pos": "F",
    "goals": 6,
-   "rank": 352
-  },
-  {
-   "shirt": "19",
-   "player": "Kieffer Moore",
-   "playerId": "189605",
-   "club": "Wrexham",
-   "league": "Championship",
-   "leagueSlug": "eng.2",
-   "country": "England",
-   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
-   "nationality": "Wales",
-   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/wal.png",
-   "pos": "F",
-   "goals": 6,
-   "rank": 353
+   "rank": 355
   },
   {
    "shirt": "17",
@@ -5463,7 +5493,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/rus.png",
    "pos": "F",
    "goals": 6,
-   "rank": 354
+   "rank": 356
   },
   {
    "shirt": "37",
@@ -5478,7 +5508,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/pur.png",
    "pos": "F",
    "goals": 6,
-   "rank": 355
+   "rank": 357
   },
   {
    "shirt": "19",
@@ -5493,7 +5523,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
    "pos": "F",
    "goals": 6,
-   "rank": 356
+   "rank": 358
   },
   {
    "shirt": "14",
@@ -5508,7 +5538,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/cta.png",
    "pos": "F",
    "goals": 6,
-   "rank": 357
+   "rank": 359
   },
   {
    "shirt": "10",
@@ -5523,7 +5553,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ned.png",
    "pos": "M",
    "goals": 6,
-   "rank": 358
+   "rank": 360
   },
   {
    "shirt": "19",
@@ -5538,7 +5568,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
    "pos": "F",
    "goals": 6,
-   "rank": 359
+   "rank": 361
   },
   {
    "shirt": "24",
@@ -5553,7 +5583,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/cro.png",
    "pos": "M",
    "goals": 6,
-   "rank": 360
+   "rank": 362
   },
   {
    "shirt": "29",
@@ -5568,7 +5598,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/den.png",
    "pos": "M",
    "goals": 6,
-   "rank": 361
+   "rank": 363
   },
   {
    "shirt": "9",
@@ -5583,7 +5613,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/crc.png",
    "pos": "F",
    "goals": 6,
-   "rank": 362
+   "rank": 364
   },
   {
    "shirt": "9",
@@ -5598,7 +5628,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "F",
    "goals": 6,
-   "rank": 363
+   "rank": 365
   },
   {
    "shirt": "32",
@@ -5613,7 +5643,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
    "pos": "F",
    "goals": 6,
-   "rank": 364
+   "rank": 366
   },
   {
    "shirt": "16",
@@ -5628,7 +5658,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
    "pos": "M",
    "goals": 6,
-   "rank": 365
+   "rank": 367
   },
   {
    "shirt": "33",
@@ -5643,7 +5673,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/uru.png",
    "pos": "F",
    "goals": 6,
-   "rank": 366
+   "rank": 368
   },
   {
    "shirt": "93",
@@ -5658,7 +5688,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/col.png",
    "pos": "F",
    "goals": 6,
-   "rank": 367
+   "rank": 369
   },
   {
    "shirt": "7",
@@ -5673,7 +5703,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/den.png",
    "pos": "M",
    "goals": 6,
-   "rank": 368
+   "rank": 370
   },
   {
    "shirt": "18",
@@ -5688,7 +5718,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/mtg.png",
    "pos": "F",
    "goals": 6,
-   "rank": 369
+   "rank": 371
   },
   {
    "shirt": "8",
@@ -5703,7 +5733,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/gui.png",
    "pos": "M",
    "goals": 6,
-   "rank": 370
+   "rank": 372
   },
   {
    "shirt": "19",
@@ -5718,7 +5748,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/esp.png",
    "pos": "F",
    "goals": 6,
-   "rank": 371
+   "rank": 373
   },
   {
    "shirt": "13",
@@ -5733,7 +5763,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aut.png",
    "pos": "F",
    "goals": 6,
-   "rank": 372
+   "rank": 374
   },
   {
    "shirt": "9",
@@ -5748,7 +5778,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/pal.png",
    "pos": "F",
    "goals": 6,
-   "rank": 373
+   "rank": 375
   },
   {
    "shirt": "7",
@@ -5763,7 +5793,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
    "pos": "F",
    "goals": 6,
-   "rank": 374
+   "rank": 376
   },
   {
    "shirt": "9",
@@ -5778,7 +5808,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "F",
    "goals": 6,
-   "rank": 375
+   "rank": 377
   },
   {
    "shirt": "13",
@@ -5793,7 +5823,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ger.png",
    "pos": "M",
    "goals": 6,
-   "rank": 376
+   "rank": 378
   },
   {
    "shirt": "8",
@@ -5808,7 +5838,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/swe.png",
    "pos": "M",
    "goals": 6,
-   "rank": 377
+   "rank": 379
   },
   {
    "shirt": "26",
@@ -5823,7 +5853,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/por.png",
    "pos": "F",
    "goals": 6,
-   "rank": 378
+   "rank": 380
   },
   {
    "shirt": "30",
@@ -5838,7 +5868,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aut.png",
    "pos": "F",
    "goals": 6,
-   "rank": 379
+   "rank": 381
   },
   {
    "shirt": "17",
@@ -5853,7 +5883,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/mex.png",
    "pos": "F",
    "goals": 6,
-   "rank": 380
+   "rank": 382
   },
   {
    "shirt": "11",
@@ -5868,7 +5898,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ned.png",
    "pos": "F",
    "goals": 6,
-   "rank": 381
+   "rank": 383
   },
   {
    "shirt": "25",
@@ -5883,7 +5913,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/mex.png",
    "pos": "F",
    "goals": 6,
-   "rank": 382
+   "rank": 384
   },
   {
    "shirt": "23",
@@ -5898,7 +5928,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/jpn.png",
    "pos": "M",
    "goals": 6,
-   "rank": 383
+   "rank": 385
   },
   {
    "shirt": "40",
@@ -5913,7 +5943,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "F",
    "goals": 6,
-   "rank": 384
+   "rank": 386
   },
   {
    "shirt": "15",
@@ -5928,7 +5958,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/gam.png",
    "pos": "M",
    "goals": 6,
-   "rank": 385
+   "rank": 387
   },
   {
    "shirt": "7",
@@ -5943,7 +5973,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
    "pos": "F",
    "goals": 6,
-   "rank": 386
+   "rank": 388
   },
   {
    "shirt": "10",
@@ -5958,7 +5988,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sui.png",
    "pos": "F",
    "goals": 6,
-   "rank": 387
+   "rank": 389
   },
   {
    "shirt": "11",
@@ -5973,7 +6003,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/por.png",
    "pos": "M",
    "goals": 6,
-   "rank": 388
+   "rank": 390
   },
   {
    "shirt": "7",
@@ -5988,7 +6018,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/jpn.png",
    "pos": "F",
    "goals": 6,
-   "rank": 389
+   "rank": 391
   },
   {
    "shirt": "7",
@@ -6003,22 +6033,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/can.png",
    "pos": "M",
    "goals": 6,
-   "rank": 390
-  },
-  {
-   "shirt": "42",
-   "player": "Sydie Peck",
-   "playerId": "354729",
-   "club": "Sheffield United",
-   "league": "Championship",
-   "leagueSlug": "eng.2",
-   "country": "England",
-   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
-   "nationality": "England",
-   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
-   "pos": "M",
-   "goals": 6,
-   "rank": 391
+   "rank": 392
   },
   {
    "shirt": "29",
@@ -6033,7 +6048,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/mex.png",
    "pos": "F",
    "goals": 6,
-   "rank": 392
+   "rank": 393
   },
   {
    "shirt": "11",
@@ -6048,7 +6063,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "F",
    "goals": 6,
-   "rank": 393
+   "rank": 394
   },
   {
    "shirt": "9",
@@ -6063,7 +6078,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "F",
    "goals": 6,
-   "rank": 394
+   "rank": 395
   },
   {
    "shirt": "14",
@@ -6077,21 +6092,6 @@
    "nationality": "Norway",
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nor.png",
    "pos": "F",
-   "goals": 6,
-   "rank": 395
-  },
-  {
-   "shirt": "10",
-   "player": "Todd Cantwell",
-   "playerId": "243380",
-   "club": "Blackburn Rovers",
-   "league": "Championship",
-   "leagueSlug": "eng.2",
-   "country": "England",
-   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
-   "nationality": "England",
-   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
-   "pos": "M",
    "goals": 6,
    "rank": 396
   },
@@ -6906,21 +6906,6 @@
    "rank": 450
   },
   {
-   "shirt": "14",
-   "player": "Jean-Philippe Mateta",
-   "playerId": "241187",
-   "club": "Crystal Palace",
-   "league": "Premier League",
-   "leagueSlug": "eng.1",
-   "country": "England",
-   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
-   "nationality": "France",
-   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
-   "pos": "F",
-   "goals": 5,
-   "rank": 451
-  },
-  {
    "shirt": "17",
    "player": "Jearl Margaritha",
    "playerId": "301441",
@@ -6933,7 +6918,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/cuw.png",
    "pos": "F",
    "goals": 5,
-   "rank": 452
+   "rank": 451
   },
   {
    "shirt": "9",
@@ -6948,7 +6933,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
    "pos": "F",
    "goals": 5,
-   "rank": 453
+   "rank": 452
   },
   {
    "shirt": "19",
@@ -6963,7 +6948,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
    "pos": "F",
    "goals": 5,
-   "rank": 454
+   "rank": 453
   },
   {
    "shirt": "19",
@@ -6978,7 +6963,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ger.png",
    "pos": "F",
    "goals": 5,
-   "rank": 455
+   "rank": 454
   },
   {
    "shirt": "19",
@@ -6993,7 +6978,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/esp.png",
    "pos": "F",
    "goals": 5,
-   "rank": 456
+   "rank": 455
   },
   {
    "shirt": "8",
@@ -7008,7 +6993,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
    "pos": "M",
    "goals": 5,
-   "rank": 457
+   "rank": 456
   },
   {
    "shirt": "15",
@@ -7023,7 +7008,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sco.png",
    "pos": "F",
    "goals": 5,
-   "rank": 458
+   "rank": 457
   },
   {
    "shirt": "19",
@@ -7038,7 +7023,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/civ.png",
    "pos": "F",
    "goals": 5,
-   "rank": 459
+   "rank": 458
   },
   {
    "shirt": "23",
@@ -7053,7 +7038,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
    "pos": "F",
    "goals": 5,
-   "rank": 460
+   "rank": 459
   },
   {
    "shirt": "10",
@@ -7068,7 +7053,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/jpn.png",
    "pos": "F",
    "goals": 5,
-   "rank": 461
+   "rank": 460
   },
   {
    "shirt": "19",
@@ -7083,7 +7068,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ven.png",
    "pos": "F",
    "goals": 5,
-   "rank": 462
+   "rank": 461
   },
   {
    "shirt": "10",
@@ -7098,7 +7083,7 @@
    "natFlag": "",
    "pos": "F",
    "goals": 5,
-   "rank": 463
+   "rank": 462
   },
   {
    "shirt": "10",
@@ -7113,7 +7098,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nzl.png",
    "pos": "M",
    "goals": 5,
-   "rank": 464
+   "rank": 463
   },
   {
    "shirt": "9",
@@ -7128,7 +7113,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
    "pos": "F",
    "goals": 5,
-   "rank": 465
+   "rank": 464
   },
   {
    "shirt": "7",
@@ -7143,7 +7128,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/rus.png",
    "pos": "M",
    "goals": 5,
-   "rank": 466
+   "rank": 465
   },
   {
    "shirt": "14",
@@ -7158,7 +7143,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/col.png",
    "pos": "F",
    "goals": 5,
-   "rank": 467
+   "rank": 466
   },
   {
    "shirt": "11",
@@ -7173,7 +7158,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "M",
    "goals": 5,
-   "rank": 468
+   "rank": 467
   },
   {
    "shirt": "8",
@@ -7188,7 +7173,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aut.png",
    "pos": "M",
    "goals": 5,
-   "rank": 469
+   "rank": 468
   },
   {
    "shirt": "6",
@@ -7203,7 +7188,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/den.png",
    "pos": "M",
    "goals": 5,
-   "rank": 470
+   "rank": 469
   },
   {
    "shirt": "8",
@@ -7218,7 +7203,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nor.png",
    "pos": "M",
    "goals": 5,
-   "rank": 471
+   "rank": 470
   },
   {
    "shirt": "10",
@@ -7233,7 +7218,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ita.png",
    "pos": "M",
    "goals": 5,
-   "rank": 472
+   "rank": 471
   },
   {
    "shirt": "18",
@@ -7248,7 +7233,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
    "pos": "F",
    "goals": 5,
-   "rank": 473
+   "rank": 472
   },
   {
    "shirt": "19",
@@ -7263,7 +7248,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/uru.png",
    "pos": "F",
    "goals": 5,
-   "rank": 474
+   "rank": 473
   },
   {
    "shirt": "7",
@@ -7278,7 +7263,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ger.png",
    "pos": "M",
    "goals": 5,
-   "rank": 475
+   "rank": 474
   },
   {
    "shirt": "9",
@@ -7293,7 +7278,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sui.png",
    "pos": "F",
    "goals": 5,
-   "rank": 476
+   "rank": 475
   },
   {
    "shirt": "16",
@@ -7308,7 +7293,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/uru.png",
    "pos": "F",
    "goals": 5,
-   "rank": 477
+   "rank": 476
   },
   {
    "shirt": "9",
@@ -7323,7 +7308,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sba.png",
    "pos": "F",
    "goals": 5,
-   "rank": 478
+   "rank": 477
   },
   {
    "shirt": "18",
@@ -7338,7 +7323,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/gui.png",
    "pos": "F",
    "goals": 5,
-   "rank": 479
+   "rank": 478
   },
   {
    "shirt": "9",
@@ -7353,7 +7338,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ned.png",
    "pos": "F",
    "goals": 5,
-   "rank": 480
+   "rank": 479
   },
   {
    "shirt": "27",
@@ -7368,7 +7353,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ger.png",
    "pos": "F",
    "goals": 5,
-   "rank": 481
+   "rank": 480
   },
   {
    "shirt": "10",
@@ -7383,7 +7368,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
    "pos": "M",
    "goals": 5,
-   "rank": 482
+   "rank": 481
   },
   {
    "shirt": "17",
@@ -7396,6 +7381,21 @@
    "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/den.png",
    "nationality": "Germany",
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ger.png",
+   "pos": "F",
+   "goals": 5,
+   "rank": 482
+  },
+  {
+   "shirt": "19",
+   "player": "Noah Okafor",
+   "playerId": "270641",
+   "club": "Leeds United",
+   "league": "Premier League",
+   "leagueSlug": "eng.1",
+   "country": "England",
+   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
+   "nationality": "Switzerland",
+   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sui.png",
    "pos": "F",
    "goals": 5,
    "rank": 483
@@ -8571,6 +8571,21 @@
    "rank": 561
   },
   {
+   "shirt": "14",
+   "player": "Nicolas Milanovic",
+   "playerId": "304671",
+   "club": "Western Sydney Wanderers FC",
+   "league": "A-League",
+   "leagueSlug": "aus.1",
+   "country": "Australia",
+   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
+   "nationality": "Australia",
+   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
+   "pos": "F",
+   "goals": 4,
+   "rank": 562
+  },
+  {
    "shirt": "43",
    "player": "Nicolas Raskin",
    "playerId": "260027",
@@ -8583,7 +8598,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bel.png",
    "pos": "M",
    "goals": 4,
-   "rank": 562
+   "rank": 563
   },
   {
    "shirt": "10",
@@ -8598,7 +8613,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
    "pos": "M",
    "goals": 4,
-   "rank": 563
+   "rank": 564
   },
   {
    "shirt": "27",
@@ -8613,7 +8628,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/rus.png",
    "pos": "F",
    "goals": 4,
-   "rank": 564
+   "rank": 565
   },
   {
    "shirt": "70",
@@ -8628,7 +8643,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/tur.png",
    "pos": "F",
    "goals": 4,
-   "rank": 565
+   "rank": 566
   },
   {
    "shirt": "7",
@@ -8643,7 +8658,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/den.png",
    "pos": "F",
    "goals": 4,
-   "rank": 566
+   "rank": 567
   },
   {
    "shirt": "7",
@@ -8658,7 +8673,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
    "pos": "M",
    "goals": 4,
-   "rank": 567
+   "rank": 568
   },
   {
    "shirt": "29",
@@ -8673,7 +8688,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ger.png",
    "pos": "F",
    "goals": 4,
-   "rank": 568
+   "rank": 569
   },
   {
    "shirt": "43",
@@ -8688,7 +8703,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/por.png",
    "pos": "F",
    "goals": 4,
-   "rank": 569
+   "rank": 570
   },
   {
    "shirt": "17",
@@ -8703,7 +8718,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aut.png",
    "pos": "M",
    "goals": 4,
-   "rank": 570
+   "rank": 571
   },
   {
    "shirt": "21",
@@ -8718,7 +8733,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/por.png",
    "pos": "F",
    "goals": 4,
-   "rank": 571
+   "rank": 572
   },
   {
    "shirt": "10",
@@ -8733,7 +8748,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sco.png",
    "pos": "F",
    "goals": 4,
-   "rank": 572
+   "rank": 573
   },
   {
    "shirt": "17",
@@ -8748,7 +8763,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/pol.png",
    "pos": "M",
    "goals": 4,
-   "rank": 573
+   "rank": 574
   },
   {
    "shirt": "19",
@@ -8763,7 +8778,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sba.png",
    "pos": "F",
    "goals": 4,
-   "rank": 574
+   "rank": 575
   },
   {
    "shirt": "9",
@@ -8778,7 +8793,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/gnb.png",
    "pos": "F",
    "goals": 4,
-   "rank": 575
+   "rank": 576
   },
   {
    "shirt": "11",
@@ -8793,7 +8808,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/gre.png",
    "pos": "F",
    "goals": 4,
-   "rank": 576
+   "rank": 577
   },
   {
    "shirt": "12",
@@ -8808,7 +8823,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/rsa.png",
    "pos": "F",
    "goals": 4,
-   "rank": 577
+   "rank": 578
   },
   {
    "shirt": "8",
@@ -8823,7 +8838,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/den.png",
    "pos": "M",
    "goals": 4,
-   "rank": 578
+   "rank": 579
   },
   {
    "shirt": "9",
@@ -8838,7 +8853,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/zim.png",
    "pos": "F",
    "goals": 4,
-   "rank": 579
+   "rank": 580
   },
   {
    "shirt": "49",
@@ -8853,7 +8868,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
    "pos": "F",
    "goals": 4,
-   "rank": 580
+   "rank": 581
   },
   {
    "shirt": "21",
@@ -8868,7 +8883,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nzl.png",
    "pos": "F",
    "goals": 4,
-   "rank": 581
+   "rank": 582
   },
   {
    "shirt": "10",
@@ -8883,7 +8898,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sui.png",
    "pos": "M",
    "goals": 4,
-   "rank": 582
+   "rank": 583
   },
   {
    "shirt": "28",
@@ -8898,7 +8913,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
    "pos": "M",
    "goals": 4,
-   "rank": 583
+   "rank": 584
   },
   {
    "shirt": "11",
@@ -8913,7 +8928,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bel.png",
    "pos": "F",
    "goals": 4,
-   "rank": 584
+   "rank": 585
   },
   {
    "shirt": "12",
@@ -8928,7 +8943,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/col.png",
    "pos": "D",
    "goals": 3,
-   "rank": 585
+   "rank": 586
   },
   {
    "shirt": "16",
@@ -8943,7 +8958,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
    "pos": "F",
    "goals": 3,
-   "rank": 586
+   "rank": 587
   },
   {
    "shirt": "8",
@@ -8958,7 +8973,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/den.png",
    "pos": "M",
    "goals": 3,
-   "rank": 587
+   "rank": 588
   },
   {
    "shirt": "11",
@@ -8973,7 +8988,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ger.png",
    "pos": "M",
    "goals": 3,
-   "rank": 588
+   "rank": 589
   },
   {
    "shirt": "2",
@@ -8988,7 +9003,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ita.png",
    "pos": "D",
    "goals": 3,
-   "rank": 589
+   "rank": 590
   },
   {
    "shirt": "19",
@@ -9003,7 +9018,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/den.png",
    "pos": "M",
    "goals": 3,
-   "rank": 590
+   "rank": 591
   },
   {
    "shirt": "9",
@@ -9018,7 +9033,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
    "pos": "F",
    "goals": 3,
-   "rank": 591
+   "rank": 592
   },
   {
    "shirt": "10",
@@ -9033,7 +9048,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/den.png",
    "pos": "M",
    "goals": 3,
-   "rank": 592
+   "rank": 593
   },
   {
    "shirt": "39",
@@ -9048,7 +9063,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sui.png",
    "pos": "F",
    "goals": 3,
-   "rank": 593
+   "rank": 594
   },
   {
    "shirt": "5",
@@ -9063,7 +9078,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
    "pos": "D",
    "goals": 3,
-   "rank": 594
+   "rank": 595
   },
   {
    "shirt": "18",
@@ -9078,7 +9093,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/den.png",
    "pos": "M",
    "goals": 3,
-   "rank": 595
+   "rank": 596
   },
   {
    "shirt": "6",
@@ -9093,7 +9108,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sui.png",
    "pos": "M",
    "goals": 3,
-   "rank": 596
+   "rank": 597
   },
   {
    "shirt": "9",
@@ -9108,7 +9123,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sen.png",
    "pos": "F",
    "goals": 3,
-   "rank": 597
+   "rank": 598
   },
   {
    "shirt": "9",
@@ -9123,22 +9138,37 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/bih.png",
    "pos": "M",
    "goals": 3,
-   "rank": 598
+   "rank": 599
   },
   {
-   "shirt": "14",
-   "player": "Nicolas Milanovic",
-   "playerId": "304671",
-   "club": "Western Sydney Wanderers FC",
+   "shirt": "9",
+   "player": "Nikolaos Vergos",
+   "playerId": "196064",
+   "club": "Newcastle Jets",
    "league": "A-League",
    "leagueSlug": "aus.1",
    "country": "Australia",
    "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
-   "nationality": "Australia",
-   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
+   "nationality": "Greece",
+   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/gre.png",
    "pos": "F",
    "goals": 3,
-   "rank": 599
+   "rank": 600
+  },
+  {
+   "shirt": "9",
+   "player": "Rafael Durán",
+   "playerId": "259698",
+   "club": "Wellington Phoenix",
+   "league": "A-League",
+   "leagueSlug": "aus.1",
+   "country": "Australia",
+   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
+   "nationality": "Mexico",
+   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/mex.png",
+   "pos": "F",
+   "goals": 3,
+   "rank": 601
   },
   {
    "shirt": "33",
@@ -9153,7 +9183,7 @@
    "natFlag": "",
    "pos": "F",
    "goals": 3,
-   "rank": 600
+   "rank": 602
   },
   {
    "shirt": "90",
@@ -9168,7 +9198,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/svk.png",
    "pos": "F",
    "goals": 3,
-   "rank": 601
+   "rank": 603
   },
   {
    "shirt": "10",
@@ -9183,7 +9213,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sui.png",
    "pos": "M",
    "goals": 3,
-   "rank": 602
+   "rank": 604
   },
   {
    "shirt": "99",
@@ -9198,7 +9228,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/rus.png",
    "pos": "F",
    "goals": 3,
-   "rank": 603
+   "rank": 605
   },
   {
    "shirt": "9",
@@ -9213,7 +9243,22 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
    "pos": "F",
    "goals": 3,
-   "rank": 604
+   "rank": 606
+  },
+  {
+   "shirt": "43",
+   "player": "Xavier Bertoncello",
+   "playerId": "410630",
+   "club": "Newcastle Jets",
+   "league": "A-League",
+   "leagueSlug": "aus.1",
+   "country": "Australia",
+   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
+   "nationality": "Australia",
+   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
+   "pos": "F",
+   "goals": 3,
+   "rank": 607
   },
   {
    "shirt": "9",
@@ -9228,7 +9273,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aut.png",
    "pos": "F",
    "goals": 2,
-   "rank": 605
+   "rank": 608
   },
   {
    "shirt": "23",
@@ -9243,22 +9288,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sui.png",
    "pos": "F",
    "goals": 2,
-   "rank": 606
-  },
-  {
-   "shirt": "15",
-   "player": "Andrew Nabbout",
-   "playerId": "179396",
-   "club": "Melbourne City FC",
-   "league": "A-League",
-   "leagueSlug": "aus.1",
-   "country": "Australia",
-   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
-   "nationality": "Australia",
-   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
-   "pos": "F",
-   "goals": 2,
-   "rank": 607
+   "rank": 609
   },
   {
    "shirt": "8",
@@ -9273,22 +9303,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sui.png",
    "pos": "M",
    "goals": 2,
-   "rank": 608
-  },
-  {
-   "shirt": "11",
-   "player": "Awer Mabil",
-   "playerId": "181707",
-   "club": "Melbourne City FC",
-   "league": "A-League",
-   "leagueSlug": "aus.1",
-   "country": "Australia",
-   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
-   "nationality": "Australia",
-   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
-   "pos": "M",
-   "goals": 2,
-   "rank": 609
+   "rank": 610
   },
   {
    "shirt": "77",
@@ -9303,7 +9318,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sui.png",
    "pos": "M",
    "goals": 2,
-   "rank": 610
+   "rank": 611
   },
   {
    "shirt": "58",
@@ -9318,7 +9333,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
    "pos": "F",
    "goals": 2,
-   "rank": 611
+   "rank": 612
   },
   {
    "shirt": "2",
@@ -9333,7 +9348,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/jpn.png",
    "pos": "D",
    "goals": 2,
-   "rank": 612
+   "rank": 613
   },
   {
    "shirt": "5",
@@ -9348,7 +9363,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
    "pos": "D",
    "goals": 2,
-   "rank": 613
+   "rank": 614
   },
   {
    "shirt": "8",
@@ -9363,7 +9378,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
    "pos": "M",
    "goals": 2,
-   "rank": 614
+   "rank": 615
   },
   {
    "shirt": "10",
@@ -9378,7 +9393,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/esp.png",
    "pos": "M",
    "goals": 2,
-   "rank": 615
+   "rank": 616
   },
   {
    "shirt": "23",
@@ -9393,7 +9408,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
    "pos": "F",
    "goals": 2,
-   "rank": 616
+   "rank": 617
   },
   {
    "shirt": "91",
@@ -9408,7 +9423,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/ger.png",
    "pos": "F",
    "goals": 2,
-   "rank": 617
+   "rank": 618
   },
   {
    "shirt": "7",
@@ -9423,7 +9438,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
    "pos": "F",
    "goals": 2,
-   "rank": 618
+   "rank": 619
   },
   {
    "shirt": "11",
@@ -9438,7 +9453,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sui.png",
    "pos": "M",
    "goals": 2,
-   "rank": 619
+   "rank": 620
   },
   {
    "shirt": "17",
@@ -9453,7 +9468,7 @@
    "natFlag": "",
    "pos": "M",
    "goals": 2,
-   "rank": 620
+   "rank": 621
   },
   {
    "shirt": "10",
@@ -9468,7 +9483,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
    "pos": "M",
    "goals": 2,
-   "rank": 621
+   "rank": 622
   },
   {
    "shirt": "10",
@@ -9483,7 +9498,7 @@
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/kors.png",
    "pos": "M",
    "goals": 2,
-   "rank": 622
+   "rank": 623
   },
   {
    "shirt": "7",
@@ -9496,21 +9511,6 @@
    "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/sui.png",
    "nationality": "Nigeria",
    "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/nga.png",
-   "pos": "F",
-   "goals": 2,
-   "rank": 623
-  },
-  {
-   "shirt": "9",
-   "player": "Rafael Durán",
-   "playerId": "259698",
-   "club": "Wellington Phoenix",
-   "league": "A-League",
-   "leagueSlug": "aus.1",
-   "country": "Australia",
-   "countryFlag": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png",
-   "nationality": "Mexico",
-   "natFlag": "https://a.espncdn.com/i/teamlogos/countries/500/mex.png",
    "pos": "F",
    "goals": 2,
    "rank": 624
